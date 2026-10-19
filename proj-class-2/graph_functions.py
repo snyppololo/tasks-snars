@@ -71,7 +71,7 @@ def load_graph(nodes_csv, edges_csv, directed=False,
 # --------------------------------------------------------------------------
 # Layout: Fruchterman-Reingold force-directed placement
 # --------------------------------------------------------------------------
-def force_layout(g, iterations=300, seed=42):
+def force_layout(g, iterations=500, seed=42):
     rng = random.Random(seed)
     ids = list(g.nodes)
     n = len(ids)

@@ -12,7 +12,7 @@ def draw_with_networkx(g, pos, out=None):
 
     # Community detection using NetworkX Louvain algorithm (falls back to greedy modularity)
     try:
-        communities = list(nx.community.louvain_communities(G, weight="weight"))
+        communities = list(nx.community.louvain_communities(G, weight="weight", seed=42))
     except AttributeError:
         communities = list(nx.community.greedy_modularity_communities(G, weight="weight"))
 
@@ -43,7 +43,7 @@ def draw_with_networkx(g, pos, out=None):
 
     # Draw edges with node_size=0 to connect directly to label positions
     arrow_opts = {"arrows": True, "arrowsize": 15} if G.is_directed() else {"arrows": False}
-    nx.draw_networkx_edges(G, pos, width=widths, edge_color=edge_colors,
+    nx.draw_networkx_edges(G, pos, width=widths, edge_color=edge_colors, alpha=0.6,
                            node_size=0, ax=ax, **arrow_opts)
 
     # Draw only labels (nx.draw_networkx_nodes call omitted)
