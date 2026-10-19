@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Reddit · Hyperlink Network</title>
+  <style>
+    :root { color-scheme: light; --ink:#192e32; --muted:#657678; --line:#dce5e2; --accent:#17644f; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#fff; font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    button,input,select { font:inherit; }
+    button,select { cursor:pointer; }
+    button { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:7px; padding:7px 10px; }
+    button:hover { border-color:var(--accent); background:#f0f7f3; }
+    button:disabled { cursor:default; opacity:.45; }
+    :focus-visible { outline:3px solid #4faaa1; outline-offset:2px; }
+    header { height:83px; padding:16px 26px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:20px; }
+    .eyebrow { font-size:10px; font-weight:750; letter-spacing:1.8px; color:var(--accent); text-transform:uppercase; }
+    h1 { font-size:23px; font-weight:650; letter-spacing:-.7px; margin:2px 0 0; }
+    h2 { font-size:13px; margin:0 0 9px; }
+    h3 { font-size:19px; line-height:1.2; margin:0 0 12px; overflow-wrap:anywhere; }
+    p { margin:7px 0; }
+    .muted { color:var(--muted); font-size:12px; }
+    .badge { border:1px solid var(--line); border-radius:20px; padding:6px 11px; font-size:12px; white-space:nowrap; }
+    main { height:calc(100dvh - 83px); display:grid; grid-template-columns:290px minmax(0,1fr); }
+    aside { overflow:auto; border-right:1px solid var(--line); background:#fbfcfb; }
+    section { padding:17px 20px; border-bottom:1px solid var(--line); }
+    label { display:block; font-size:12px; font-weight:600; margin:13px 0 5px; }
+    label:first-child { margin-top:0; }
+    input[type=search],select { width:100%; min-height:35px; padding:7px 9px; border:1px solid #cfdad6; border-radius:6px; background:#fff; color:var(--ink); }
+    input[type=range] { width:100%; accent-color:var(--accent); }
+    output { float:right; font-variant-numeric:tabular-nums; }
+    .list { display:grid; gap:3px; margin-top:7px; }
+    .list button { text-align:left; border-color:transparent; padding:5px 7px; font-size:12px; overflow-wrap:anywhere; }
+    .list button:hover { border-color:var(--line); }
+    .list .number { float:right; color:var(--muted); margin-left:6px; font-variant-numeric:tabular-nums; }
+    .legend { display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; }
+    .legend button, .legend .key { padding:3px 7px; font-size:11px; display:flex; gap:5px; align-items:center; }
+    .legend .key { border:1px solid var(--line); border-radius:7px; color:var(--muted); }
+    .legend button[aria-pressed=true] { border-color:var(--accent); background:#e9f3ed; }
+    .dot { width:7px; height:7px; border-radius:50%; display:inline-block; flex-shrink:0; }
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:12px 6px; }
+    .stat strong { display:block; font-size:21px; font-weight:600; font-variant-numeric:tabular-nums; }
+    .stat span { font-size:11px; color:var(--muted); }
+    .row { display:flex; gap:7px; align-items:center; }
+    .row>* { flex:1; }
+    .primary { background:var(--accent); color:white; border-color:var(--accent); }
+    .primary:hover { background:#104e3e; color:white; }
+    .close { float:right; padding:0 5px; font-size:20px; line-height:1.2; margin:-4px -6px 4px 6px; }
+    #detailHint { padding:13px; border:1px dashed #c4d4cd; border-radius:7px; }
+    #stage { position:relative; overflow:hidden; min-height:380px; background:#fff; }
+    #network { width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+    #network.dragging { cursor:grabbing; }
+    .edge { fill:none; stroke-linecap:round; vector-effect:non-scaling-stroke; pointer-events:none; }
+    .arrow { fill:#17352e; opacity:.85; pointer-events:none; }
+    .node { cursor:pointer; outline:none; }
+    .node:focus .node-dot { stroke:#172a2e; stroke-width:1.5; }
+    .hit { fill:transparent; }
+    .node-dot { vector-effect:non-scaling-stroke; }
+    .label { font-family:system-ui,sans-serif; font-weight:650; fill:#15252c; stroke:white; paint-order:stroke; stroke-linejoin:round; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
+    .tools { position:absolute; top:18px; right:20px; display:flex; gap:5px; background:#fff; padding:4px; border:1px solid var(--line); border-radius:9px; box-shadow:0 2px 12px #153e3210; }
+    .tools button { border:0; min-width:32px; font-size:17px; padding:4px 9px; }
+    .tools .fit { font-size:12px; }
+    .canvas-note { position:absolute; top:21px; left:22px; pointer-events:none; max-width:calc(100% - 225px); }
+    .canvas-note strong { display:block; font-size:12px; font-weight:600; }
+    .canvas-note span { font-size:11px; color:var(--muted); }
+    .status { position:absolute; bottom:0; left:0; right:0; padding:10px 20px; border-top:1px solid #eaf0ed; background:#fffffff2; display:flex; gap:12px; justify-content:space-between; pointer-events:none; font-size:11px; color:var(--muted); }
+    #tooltip { position:absolute; z-index:3; background:#17352e; color:#fff; padding:7px 10px; border-radius:6px; font-size:12px; pointer-events:none; max-width:250px; box-shadow:0 3px 15px #0002; }
+    details { font-size:12px; color:var(--muted); }
+    summary { cursor:pointer; color:var(--ink); font-weight:600; }
+    a { color:var(--accent); text-underline-offset:2px; }
+    [hidden] { display:none !important; }
+    @media(max-width:760px) {
+      header { padding:12px 16px; height:auto; min-height:83px; }
+      h1 { font-size:20px; } .badge { display:none; }
+      main { height:auto; display:flex; flex-direction:column-reverse; }
+      #stage { height:65dvh; min-height:420px; } aside { border-right:0; }
+      .canvas-note { left:12px; } .canvas-note span { display:none; }
+      .tools { right:12px; } .status { padding:8px 12px; }
+      #gestureHint { display:none; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div><div class="eyebrow">SNARS / Week 02 / Network explorer</div><h1>Reddit Hyperlink Network</h1></div>
+  <span class="badge">Directed signed graph</span>
+</header>
+<main>
+  <aside aria-label="Network controls">
+    <section>
+      <label for="search">Find a subreddit</label>
+      <input id="search" type="search" placeholder="Name, e.g. askreddit" autocomplete="off">
+      <div id="searchResults" class="list" aria-live="polite"></div>
+      <label for="minDegree">Minimum degree <output id="degreeValue"></output></label>
+      <input id="minDegree" type="range" min="0" max="1000" value="0">
+      <p class="muted">Degree is the number of distinct subreddits a subreddit is linked with, in either direction. Raise it to keep only the best-connected ones.</p>
+      <label for="labels">Name labels: min. degree <output id="labelValue"></output></label>
+      <input id="labels" type="range" min="0" max="1000" value="0">
+      <p class="muted">Larger names indicate more connections. Zoom in to make room for more names.</p>
+      <label for="minWeight">Minimum links per pair <output id="weightValue">1</output></label>
+      <input id="minWeight" type="range" min="0" max="1000" value="0">
+      <p class="muted">Thicker edges mean more hyperlinks from one subreddit to the other. Raising the threshold hides weaker connections.</p>
+      <label for="signFilter">Link sentiment</label>
+      <select id="signFilter"><option value="all">All links</option><option value="pos">Mostly positive only</option><option value="neg">Mostly negative only</option></select>
+      <label for="colorMode">Node and edge colors</label>
+      <select id="colorMode">
+        <option value="community">Detected communities</option>
+        <option value="full">Full graph (by min. degree)</option>
+        <option value="hub">Hubs (HITS)</option>
+        <option value="authority">Authorities (HITS)</option>
+      </select>
+      <label for="groupFilter">Show</label>
+      <select id="groupFilter"></select>
+      <div id="legend" class="legend" aria-label="Color legend"></div>
+    </section>
+    <section id="selectionSection">
+      <div id="detailHint" class="muted">Select a subreddit to view its details and explore its connections.</div>
+      <div id="detail" hidden>
+        <button id="clearSelection" class="close" aria-label="Clear selection">×</button>
+        <div class="eyebrow" style="margin-bottom:6px">Selected subreddit</div>
+        <h3 id="personName"></h3>
+        <div id="personStats" class="stats"></div>
+        <p id="personGroup" class="muted"></p>
+        <label for="neighborhood">Explore connections</label>
+        <select id="neighborhood"><option value="all">Full network · highlight neighbors</option><option value="1">Direct neighbors only</option><option value="2">Up to two steps away</option></select>
+          <details style="margin-top:13px"><summary id="neighborsTitle">Direct connections</summary><div id="neighbors" class="list"></div></details>
+      </div>
+    </section>
+    <section>
+      <h2>The full network</h2>
+      <div class="stats" id="globalStats"></div>
+      <details style="margin-top:12px"><summary>More metrics</summary><div id="moreStats"></div></details>
+    </section>
+    <section>
+      <h2 id="rankTitle">Most connected</h2>
+      <div id="ranking" class="list"></div>
+      <p class="muted">Degree, hub and authority scores describe the full loaded network. Filters only change the view.</p>
+    </section>
+    <section>
+      <div class="row"><button id="reset">Reset network</button><button id="export">Export SVG</button></div>
+      <details style="margin-top:15px"><summary>Data and methods</summary>
+        <p>Reddit hyperlink network. Nodes are subreddits; a directed edge A → B means a post in A links to B. Sentiment of each link is +1 (positive) or −1 (negative); timestamps are ignored.</p>
+        <p>Repeated links between the same ordered pair are merged: the edge width reflects the number of links, and its sentiment is their mean. “Mostly positive” means a mean above +0.2, “mostly negative” below −0.2.</p>
+        <p>Degree counts distinct neighbours (in + out) in the complete dataset. The page contains every subreddit with at least the slider’s lowest degree; the slider only filters the view. Node and label sizes reflect degree.</p>
+        <p>Communities (Louvain, weighted by number of links, direction ignored), HITS hub/authority scores (unweighted, direction used) and the spring layout are computed once on the loaded network, not recomputed when you filter. Colors are algorithmic, not official groupings.</p>
+        <p>Very large views draw only the strongest links (see the status bar); raise the minimum degree or links per pair to see all of them. Selecting a subreddit always draws its own links first.</p>
+        <p><a href="https://snap.stanford.edu/data/soc-RedditHyperlinks.html" target="_blank" rel="noopener">Dataset: SNAP Reddit Hyperlink Network</a></p>
+      </details>
+    </section>
+  </aside>
+  <div id="stage">
+    <svg id="network" role="img" aria-label="Interactive network: use the controls to zoom and search to select subreddits" tabindex="0">
+      <defs><g id="gradients"></g></defs><g id="viewport"><g id="edges"></g><g id="arrows"></g><g id="nodes"></g><g id="nodeLabels"></g></g>
+    </svg>
+    <div class="canvas-note"><strong id="colorCaption">Detected communities</strong><span id="colorNote"></span></div>
+    <div class="tools" aria-label="Zoom"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="fit" class="fit">Fit</button></div>
+    <div id="tooltip" hidden></div>
+    <div class="status"><span id="visibleStats" aria-live="polite"></span><span id="gestureHint">Scroll: zoom · drag: pan · click: details</span><span id="zoomStatus"></span></div>
+  </div>
+</main>
+<script id="graph-data" type="application/json">__GRAPH_DATA__</script>
+<script>
+'use strict';
+const graph = JSON.parse(document.getElementById('graph-data').textContent);
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const palette = ['#df4289','#119dcc','#ad5adc','#ed9c22','#36a75c','#e66d4f','#526ce0','#39b7aa','#e41a1c','#377eb8'];
+const OTHER = '#a9b4b0', FULL_NODE = '#119dcc', MIXED = '#9aa5a1', POSITIVE = '#36a75c', NEGATIVE = '#e0523f';
+const RAMPS = {
+  hub: ['#0d6e64','#1f9588','#4fb8ab','#8fd0c7','#b2dbd5'],
+  authority: ['#a85d00','#d97f0a','#ed9c22','#f4bf6b','#f3cf92']
+};
+const BIN_NAMES = ['Top 1%','Top 1–5%','Top 5–15%','Top 15–50%','Bottom 50%'];
+const MODES = {
+  community: {note:'Louvain communities · size by degree', rank:['Most connected','degree']},
+  full: {note:'Full graph · edges colored by link sentiment', rank:['Most connected','degree']},
+  hub: {note:'HITS hub score · darker = stronger hub', rank:['Top hubs (HITS)','hub_score']},
+  authority: {note:'HITS authority score · darker = stronger authority', rank:['Top authorities (HITS)','authority_score']}
+};
+// Rendering limits: SVG stays smooth up to a few thousand edges.
+const MAX_EDGES = 4000, GRADIENT_LIMIT = 1500, ARROW_LIMIT = 400, MAX_LABELS = 250, NEIGHBOR_LIST = 60;
+
+const nodes = graph.nodes, edges = graph.edges, N = nodes.length;
+const maxDegree = Math.max(1, ...nodes.map(node => node.degree));
+let maxCount = 1; for (const edge of edges) if (edge[3] > maxCount) maxCount = edge[3];
+const FLOOR = Math.max(1, graph.meta.minDegree | 0);
+const sizeSpan = Math.log(Math.max(maxDegree, FLOOR + 1) / FLOOR);
+const sizeT = node => Math.min(1, Math.max(0, Math.log(Math.max(node.degree, FLOOR) / FLOOR) / sizeSpan));
+const radii = nodes.map(node => 1.2 + 4.7 * Math.pow(sizeT(node), 1.55));
+const fontSizes = nodes.map(node => 11 + 15 * Math.pow(sizeT(node), .85));
+const labelsLower = nodes.map(node => node.label.toLocaleLowerCase());
+const incident = nodes.map(() => []);
+edges.forEach((edge, index) => { incident[edge[0]].push(index); incident[edge[1]].push(index); });
+const adjacency = nodes.map(() => []);
+const byDegree = nodes.map(node => node.id).sort((a, b) => nodes[b].degree - nodes[a].degree || a - b);
+
+// Rank of every node by a score (1 = best) and percentile bins used for hub/authority colors.
+function rankOf(field) {
+  const order = nodes.map(node => node.id).sort((a, b) => nodes[b][field] - nodes[a][field] || a - b);
+  const rank = new Array(N), bin = new Array(N), cuts = [.01,.05,.15,.5,1];
+  order.forEach((id, position) => {
+    rank[id] = position + 1;
+    bin[id] = nodes[id][field] <= 1e-12 ? 4 : cuts.findIndex(cut => (position + 1) / N <= cut);
+  });
+  return {order, rank, bin};
+}
+const ranking = {hub: rankOf('hub_score'), authority: rankOf('authority_score')};
+
+// Logarithmic slider: positions 0..1000 map onto [lo, hi], so both the many low-degree
+// subreddits and the few giant hubs stay reachable.
+function logScale(lo, hi) {
+  lo = Math.max(1, lo); hi = Math.max(lo, hi);
+  return {
+    from: p => hi === lo ? lo : p >= 1000 ? hi : Math.round(lo * Math.pow(hi / lo, p / 1000)),
+    to: v => hi === lo ? 0 : Math.round(1000 * Math.log(Math.min(hi, Math.max(v, lo)) / lo) / Math.log(hi / lo))
+  };
+}
+const degreeScale = logScale(FLOOR, maxDegree), linkScale = logScale(1, maxCount);
+function setSlider(input, scale, value, mode) {      // mode 'ceil': first position >= value; 'floor': last position <= value
+  let p = scale.to(value);
+  if (mode === 'ceil') { while (p > 0 && scale.from(p - 1) >= value) p--; while (p < 1000 && scale.from(p) < value) p++; }
+  else { while (p < 1000 && scale.from(p + 1) <= value) p++; while (p > 0 && scale.from(p) > value) p--; }
+  input.value = p;
+}
+const minDegree = () => degreeScale.from(+$('minDegree').value);
+const labelDegree = () => degreeScale.from(+$('labels').value);
+const minLinks = () => linkScale.from(+$('minWeight').value);
+function syncOutputs() { $('degreeValue').value = minDegree(); $('labelValue').value = labelDegree(); $('weightValue').value = minLinks(); }
+
+const svg = $('network');
+const stage = $('stage');
+const state = {selected:null, scale:1, tx:0, ty:0, vis:new Uint8Array(N), visibleIds:[], passing:[], drawn:[], candidates:0};
+const nodeElements = new Array(N), nodeDots = new Array(N), nodeHits = new Array(N), labelElements = new Array(N).fill(null);
+const initialPositions = nodes.map(node => ({x:node.x, y:node.y}));
+const measure = document.createElement('canvas').getContext('2d');
+let initialized = false, shownLabels = [], lastSizeScale = null, drag = null;
+
+function element(name, attributes, parent) {
+  const item = document.createElementNS(NS, name);
+  for (const [key, value] of Object.entries(attributes)) item.setAttribute(key, value);
+  if (parent) parent.appendChild(item);
+  return item;
+}
+function button(text, action, parent) {
+  const item = document.createElement('button');
+  item.textContent = text; item.addEventListener('click', action); parent.appendChild(item);
+  return item;
+}
+function stat(parent, value, label, title='') {
+  const item = document.createElement('div'); item.className='stat'; item.title=title;
+  const number=document.createElement('strong'), caption=document.createElement('span');
+  number.textContent=value; caption.textContent=label; item.append(number,caption); parent.appendChild(item);
+}
+function format(value, digits=2) { return value.toLocaleString('en-US', {maximumFractionDigits:digits}); }
+function formatSentiment(value) { return value === null || value === undefined ? '–' : (value > 0 ? '+' : '') + value.toFixed(2); }
+function localPoint(event) { const box=svg.getBoundingClientRect(); return {x:event.clientX-box.left,y:event.clientY-box.top}; }
+
+// ---- colors ---------------------------------------------------------------
+const colorMode = () => $('colorMode').value;
+function key(node) {
+  const mode = colorMode();
+  return mode === 'community' ? String(node.community) : mode === 'full' ? '0' : String(ranking[mode].bin[node.id]);
+}
+function groupName(value) {
+  const mode = colorMode();
+  if (mode === 'community') return `Community ${Number(value)+1}`;
+  if (mode === 'full') return 'All subreddits';
+  return `${BIN_NAMES[Number(value)]} ${mode === 'hub' ? 'hubs' : 'authorities'}`;
+}
+function groupColor(value) {
+  const mode = colorMode();
+  if (mode === 'community') return Number(value) < palette.length ? palette[Number(value)] : OTHER;
+  return mode === 'full' ? FULL_NODE : RAMPS[mode][Number(value)];
+}
+function color(node) {
+  const mode = colorMode();
+  if (mode === 'community') return node.community < palette.length ? palette[node.community] : OTHER;
+  return mode === 'full' ? FULL_NODE : RAMPS[mode][ranking[mode].bin[node.id]];
+}
+function sentimentColor(value) { return value > .2 ? POSITIVE : value < -.2 ? NEGATIVE : MIXED; }
+function signAllowed(value, filter) { return filter === 'all' || (filter === 'pos' ? value > .2 : value < -.2); }
+const edgeWidth = edge => .5 + 3.5 * Math.log1p(edge[3]) / Math.log1p(maxCount);
+
+// ---- static elements ----------------------------------------------------------
+for (const node of nodes) {
+  const group=element('g',{class:'node','data-id':node.id,tabindex:0,role:'button','aria-label':`${node.label}, ${node.degree} connections`},$('nodes'));
+  nodeHits[node.id]=element('circle',{class:'hit',r:10},group);
+  nodeDots[node.id]=element('circle',{class:'node-dot',r:radii[node.id]},group);
+  nodeElements[node.id]=group;
+}
+function labelFor(id) {
+  if (!labelElements[id]) { labelElements[id]=element('text',{class:'label'},$('nodeLabels')); labelElements[id].textContent=nodes[id].label; }
+  return labelElements[id];
+}
+$('nodes').addEventListener('pointerover',event => {
+  const target=event.target.closest('.node');
+  if(!target||drag) return;
+  const node=nodes[Number(target.dataset.id)], point=localPoint(event);
+  $('tooltip').textContent=`${node.label} · ${node.degree} connections`;
+  $('tooltip').hidden=false;
+  $('tooltip').style.left=`${Math.max(8,Math.min(point.x+14,stage.clientWidth-260))}px`;
+  $('tooltip').style.top=`${Math.max(8,Math.min(point.y+14,stage.clientHeight-50))}px`;
+});
+$('nodes').addEventListener('pointerout',() => { $('tooltip').hidden=true; });
+
+const meta = graph.meta;
+stat($('globalStats'),format(meta.nodes),'subreddits loaded');
+stat($('globalStats'),format(meta.edges),'linked pairs');
+stat($('globalStats'),format(meta.density*100,3)+'%','density','Fraction of all possible directed edges that are present');
+stat($('globalStats'),meta.communities,'detected communities');
+$('moreStats').textContent=`Loaded: subreddits with degree ≥ ${meta.minDegree}${meta.isolatedDropped?` (${meta.isolatedDropped} without links to other loaded subreddits left out)`:''}. Weakly connected components: ${meta.components}. Complete dataset: ${format(meta.datasetNodes)} subreddits, ${format(meta.datasetEdges)} directed pairs, ${format(meta.datasetLinks)} hyperlinks.`;
+
+function renderRanking() {
+  const [title, field] = MODES[colorMode()].rank;
+  $('rankTitle').textContent = title; $('ranking').replaceChildren();
+  const order = field === 'degree' ? byDegree : ranking[field === 'hub_score' ? 'hub' : 'authority'].order;
+  for (const id of order.slice(0, 8)) {
+    const item=button(nodes[id].label,()=>selectNode(id,true),$('ranking'));
+    const number=document.createElement('span'); number.className='number';
+    number.textContent=field === 'degree' ? nodes[id].degree : format(nodes[id][field],4); item.appendChild(number);
+  }
+}
+function updateGroups() {
+  const mode = colorMode();
+  $('groupFilter').replaceChildren(new Option('Full network','all'));
+  $('legend').replaceChildren();
+  $('colorCaption').textContent=$('colorMode').selectedOptions[0].textContent;
+  $('colorNote').textContent=MODES[mode].note;
+  renderRanking();
+  if (mode === 'full') {
+    for (const [name,value] of [['Subreddit',FULL_NODE],['Positive link',POSITIVE],['Mixed link',MIXED],['Negative link',NEGATIVE]]) {
+      const item=document.createElement('span'); item.className='key'; item.textContent=name;
+      const dot=document.createElement('span'); dot.className='dot'; dot.style.background=value; item.prepend(dot); $('legend').appendChild(item);
+    }
+    return;
+  }
+  const counts=new Map(); for (const node of nodes) counts.set(key(node),(counts.get(key(node))||0)+1);
+  const keys=[...counts.keys()].sort((a,b)=>Number(a)-Number(b));
+  for(const value of keys) {
+    $('groupFilter').add(new Option(`${groupName(value)} · ${counts.get(value)}`,value));
+    if (mode === 'community' && Number(value) >= palette.length) continue;
+    const item=button(`${groupName(value)} · ${counts.get(value)}`,()=>{
+      $('groupFilter').value=$('groupFilter').value===value?'all':value; refresh(); fit();
+    },$('legend'));
+    item.dataset.group=value;
+    const dot=document.createElement('span'); dot.className='dot'; dot.style.background=groupColor(value); item.prepend(dot);
+  }
+  if (mode === 'community' && keys.length > palette.length) {
+    const item=document.createElement('span'); item.className='key'; item.textContent=`+${keys.length-palette.length} smaller communities`;
+    const dot=document.createElement('span'); dot.className='dot'; dot.style.background=OTHER; item.prepend(dot); $('legend').appendChild(item);
+  }
+}
+
+// ---- filtering ---------------------------------------------------------------------
+function computeVisible() {
+  const degreeMin=minDegree(), linksMin=minLinks(), sign=$('signFilter').value, group=$('groupFilter').value;
+  const eligible=new Uint8Array(N); for (const node of nodes) eligible[node.id]=node.degree>=degreeMin?1:0;
+  for (const list of adjacency) list.length=0;
+  state.passing=[];
+  edges.forEach((edge,index)=>{
+    if (eligible[edge[0]]&&eligible[edge[1]]&&edge[3]>=linksMin&&signAllowed(edge[2],sign)) {
+      adjacency[edge[0]].push(edge[1]); adjacency[edge[1]].push(edge[0]); state.passing.push(index);
+    }
+  });
+  let allowed=eligible;
+  if (state.selected!==null && eligible[state.selected] && $('neighborhood').value!=='all') {
+    allowed=new Uint8Array(N); allowed[state.selected]=1; let frontier=[state.selected];
+    for (let step=0;step<Number($('neighborhood').value);step++) {
+      const next=[];
+      for (const id of frontier) for (const neighbor of adjacency[id]) if (!allowed[neighbor]) { allowed[neighbor]=1; next.push(neighbor); }
+      frontier=next;
+    }
+  }
+  state.visibleIds=[];
+  for (const node of nodes) {
+    const shown=allowed[node.id]&&(group==='all'||key(node)===group);
+    state.vis[node.id]=shown?1:0; if (shown) state.visibleIds.push(node.id);
+  }
+  let candidates=state.passing.filter(index=>state.vis[edges[index][0]]&&state.vis[edges[index][1]]);
+  state.candidates=candidates.length;
+  if (candidates.length>MAX_EDGES) {
+    const sel=state.selected, touches=index=>sel!==null&&(edges[index][0]===sel||edges[index][1]===sel)?1:0;
+    candidates=candidates.sort((a,b)=>touches(b)-touches(a)||edges[b][3]-edges[a][3]).slice(0,MAX_EDGES);
+  }
+  return candidates;
+}
+function componentCount() {
+  const unseen=new Uint8Array(state.vis); let count=0;
+  for (const start of state.visibleIds) {
+    if (!unseen[start]) continue;
+    count++; unseen[start]=0; const queue=[start];
+    for (let i=0;i<queue.length;i++) for (const neighbor of adjacency[queue[i]]) if (unseen[neighbor]) { unseen[neighbor]=0; queue.push(neighbor); }
+  }
+  return count;
+}
+
+// ---- drawing --------------------------------------------------------------------------
+function placeEdge(item) {
+  const a=nodes[item.edge[0]], b=nodes[item.edge[1]], dx=b.x-a.x, dy=b.y-a.y;
+  item.path.setAttribute('d',`M${a.x},${a.y} Q${(a.x+b.x)/2-dy*.13},${(a.y+b.y)/2+dx*.13} ${b.x},${b.y}`);
+  if (item.gradient) for (const [name,value] of Object.entries({x1:a.x,y1:a.y,x2:b.x,y2:b.y})) item.gradient.setAttribute(name,value);
+}
+function placeNode(id) { nodeElements[id].setAttribute('transform',`translate(${nodes[id].x} ${nodes[id].y})`); }
+function geometry(only=null) {
+  if (only===null) { for (const node of nodes) placeNode(node.id); for (const item of state.drawn) placeEdge(item); }
+  else { placeNode(only); for (const item of state.drawn) if (item.edge[0]===only||item.edge[1]===only) placeEdge(item); }
+}
+function buildEdges(list, hasSelected) {
+  $('edges').replaceChildren(); $('arrows').replaceChildren(); $('gradients').replaceChildren();
+  state.drawn=[];
+  const mode=colorMode(), gradients=list.length<=GRADIENT_LIMIT&&mode!=='full', crowded=list.length>GRADIENT_LIMIT;
+  let arrows=0;
+  for (const index of list) {
+    const edge=edges[index], item={edge,path:element('path',{class:'edge'},$('edges')),gradient:null,arrow:null};
+    const a=nodes[edge[0]], b=nodes[edge[1]];
+    if (mode==='full') item.path.setAttribute('stroke',sentimentColor(edge[2]));
+    else if (gradients) {
+      item.gradient=element('linearGradient',{id:`edge-gradient-${index}`,gradientUnits:'userSpaceOnUse'},$('gradients'));
+      element('stop',{offset:'0%','stop-color':color(a)},item.gradient); element('stop',{offset:'100%','stop-color':color(b)},item.gradient);
+      item.path.setAttribute('stroke',`url(#edge-gradient-${index})`);
+    } else item.path.setAttribute('stroke',color(a));
+    const touching=edge[0]===state.selected||edge[1]===state.selected;
+    const active=hasSelected?touching:true;
+    item.path.setAttribute('opacity',active?(hasSelected?.9:(crowded?.4:.65)):.07);
+    item.path.setAttribute('stroke-width',edgeWidth(edge)*(crowded&&!hasSelected?.7:1)*(hasSelected&&touching?1.2:1));
+    if (hasSelected&&touching&&arrows<ARROW_LIMIT) { item.arrow=element('path',{class:'arrow'},$('arrows')); arrows++; }
+    state.drawn.push(item);
+  }
+}
+function placeArrows() {
+  for (const item of state.drawn) {
+    if (!item.arrow) continue;
+    const a=nodes[item.edge[0]], b=nodes[item.edge[1]], dx=b.x-a.x, dy=b.y-a.y, unit=1/state.scale;
+    let ux=b.x-((a.x+b.x)/2-dy*.13), uy=b.y-((a.y+b.y)/2+dx*.13); const length=Math.hypot(ux,uy)||1; ux/=length; uy/=length;
+    const gap=Math.max(radii[b.id],.8*unit)+(b.id===state.selected?1.3:0)+1.5*unit, tipX=b.x-ux*gap, tipY=b.y-uy*gap, long=8*unit, wide=3.5*unit;
+    item.arrow.setAttribute('d',`M${tipX},${tipY}L${tipX-ux*long-uy*wide},${tipY-uy*long+ux*wide}L${tipX-ux*long+uy*wide},${tipY-uy*long-ux*wide}Z`);
+  }
+}
+function refresh() {
+  const list=computeVisible();
+  const hasSelected=state.selected!==null&&state.vis[state.selected]===1;
+  const neighborSet=new Set(hasSelected?adjacency[state.selected]:[]);
+  buildEdges(list,hasSelected);
+  for (const node of nodes) {
+    const item=nodeElements[node.id], visible=state.vis[node.id]===1;
+    item.style.display=visible?'':'none';
+    if (!visible) continue;
+    const active=!hasSelected||node.id===state.selected||neighborSet.has(node.id);
+    item.setAttribute('opacity',active?1:.23);
+    const dot=nodeDots[node.id];
+    dot.setAttribute('fill',color(node));
+    dot.setAttribute('stroke',node.id===state.selected?'#17352e':'#fff');
+    dot.setAttribute('stroke-width',node.id===state.selected?1.7:.45);
+  }
+  for(const item of $('legend').children) if (item.dataset.group!==undefined) item.setAttribute('aria-pressed',item.dataset.group===$('groupFilter').value);
+  const count=componentCount();
+  const capped=state.candidates>state.drawn.length?` (strongest ${format(state.drawn.length)} drawn)`:'';
+  $('visibleStats').textContent=`${format(state.visibleIds.length)}/${format(N)} subreddits · ${format(state.candidates)}/${format(edges.length)} links${capped} · ${count} ${count===1?'component':'components'}`;
+  lastSizeScale=null; geometry(); transform();
+}
+function renderLabels() {
+  for (const item of shownLabels) item.style.display='none';
+  shownLabels=[];
+  const boxes=[], width=stage.clientWidth, height=stage.clientHeight, threshold=labelDegree();
+  const selectedVisible=state.selected!==null&&state.vis[state.selected]===1;
+  const neighborSet=selectedVisible?new Set(adjacency[state.selected]):null;
+  function place(id,forced) {
+    const node=nodes[id], sx=node.x*state.scale+state.tx, sy=node.y*state.scale+state.ty;
+    if (sx<0||sx>width||sy<65||sy>height-35) return;
+    const size=fontSizes[id];
+    measure.font=`650 ${size}px system-ui`;
+    const w=measure.measureText(node.label).width+9, h=size+7;
+    let chosen=null;
+    for (const dy of [-radii[id]*state.scale-h/2-3,radii[id]*state.scale+h/2+3,-h*1.8,h*1.8]) {
+      const box={left:sx-w/2,right:sx+w/2,top:sy+dy-h/2,bottom:sy+dy+h/2};
+      const inside=box.left>=6&&box.right<=width-6&&box.top>=63&&box.bottom<=height-33;
+      const overlaps=boxes.some(other=>box.left<other.right&&box.right>other.left&&box.top<other.bottom&&box.bottom>other.top);
+      if (inside&&!overlaps) { chosen={box,dy}; break; }
+    }
+    if (!chosen) return;
+    boxes.push(chosen.box);
+    const label=labelFor(id); label.style.display=''; shownLabels.push(label);
+    label.setAttribute('x',node.x); label.setAttribute('y',node.y+chosen.dy/state.scale);
+    label.setAttribute('font-size',size/state.scale); label.setAttribute('stroke-width',3/state.scale);
+    label.setAttribute('opacity',!selectedVisible||forced||neighborSet.has(id)?1:.25);
+  }
+  if (selectedVisible) place(state.selected,true);       // the selected node always gets its name
+  for (const id of byDegree) {                           // then the best-connected, until the threshold
+    if (boxes.length>=MAX_LABELS||nodes[id].degree<threshold) break;
+    if (state.vis[id]&&id!==state.selected) place(id,false);
+  }
+}
+function transform() {
+  $('viewport').setAttribute('transform',`translate(${state.tx} ${state.ty}) scale(${state.scale})`);
+  if (lastSizeScale!==state.scale) {                 // node sizes only depend on the zoom level
+    lastSizeScale=state.scale;
+    for (const id of state.visibleIds) {
+      nodeHits[id].setAttribute('r',Math.max(9/state.scale,6));
+      nodeDots[id].setAttribute('r',Math.max(radii[id],.8/state.scale)+(id===state.selected?1.3:0));
+    }
+  }
+  placeArrows();
+  $('zoomStatus').textContent=`${Math.round(state.scale*100)}%`;
+  renderLabels();
+}
+function fit() {
+  if(!state.visibleIds.length) return;
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  for (const id of state.visibleIds) { const node=nodes[id]; minX=Math.min(minX,node.x); maxX=Math.max(maxX,node.x); minY=Math.min(minY,node.y); maxY=Math.max(maxY,node.y); }
+  const width=stage.clientWidth,height=stage.clientHeight;
+  state.scale=Math.max(.02,Math.min(2.4,(width-140)/Math.max(160,maxX-minX),(height-175)/Math.max(160,maxY-minY)));
+  state.tx=width/2-(minX+maxX)/2*state.scale;
+  state.ty=(height+20)/2-(minY+maxY)/2*state.scale;
+  transform();
+}
+function zoom(factor,x=stage.clientWidth/2,y=stage.clientHeight/2) {
+  const next=Math.max(.02,Math.min(14,state.scale*factor)),ratio=next/state.scale;
+  state.tx=x-(x-state.tx)*ratio; state.ty=y-(y-state.ty)*ratio; state.scale=next; transform();
+}
+
+// ---- selection ---------------------------------------------------------------------------
+function selectNode(id,center=false) {
+  state.selected=id;
+  // Search and ranking always reveal their result, including one hidden by a filter.
+  if(!state.vis[id]) {
+    $('groupFilter').value='all'; $('neighborhood').value='all';
+    if (nodes[id].degree<minDegree()) { setSlider($('minDegree'),degreeScale,nodes[id].degree,'floor'); syncOutputs(); }
+  }
+  $('detail').hidden=false; $('detailHint').hidden=true;
+  const node=nodes[id];
+  $('personName').textContent=node.label; $('personStats').replaceChildren();
+  stat($('personStats'),node.degree,'connections (degree)','Distinct subreddits linked with, in either direction');
+  stat($('personStats'),node.in_degree,'incoming (in-degree)','Distinct subreddits that link to this one');
+  stat($('personStats'),node.out_degree,'outgoing (out-degree)','Distinct subreddits this one links to');
+  stat($('personStats'),formatSentiment(node.sent_in),'avg. sentiment received','Mean +1/−1 sentiment of all links pointing to this subreddit');
+  stat($('personStats'),formatSentiment(node.sent_out),'avg. sentiment sent','Mean +1/−1 sentiment of all links this subreddit posts');
+  stat($('personStats'),format(node.hub_score,4),'hub score','HITS: high when it links to many good authorities');
+  stat($('personStats'),format(node.authority_score,4),'authority score','HITS: high when it is linked to by many good hubs');
+  $('personGroup').textContent=`Community ${node.community+1} · hub rank #${ranking.hub.rank[id]} · authority rank #${ranking.authority.rank[id]} of ${N}`;
+  $('neighbors').replaceChildren();
+  const links=incident[id].map(index=>edges[index]).sort((a,b)=>b[3]-a[3]);
+  for (const edge of links.slice(0,NEIGHBOR_LIST)) {
+    const outgoing=edge[0]===id, other=nodes[outgoing?edge[1]:edge[0]];
+    button(`${outgoing?'→':'←'} ${other.label} · ${edge[3]} ${edge[3]===1?'link':'links'} · ${formatSentiment(edge[2])}`,()=>selectNode(other.id,true),$('neighbors'));
+  }
+  if (links.length>NEIGHBOR_LIST) { const more=document.createElement('p'); more.className='muted'; more.textContent=`… and ${links.length-NEIGHBOR_LIST} more (strongest shown first)`; $('neighbors').appendChild(more); }
+  $('neighborsTitle').textContent=`Loaded-network links (${links.length}) · → sends, ← receives`;
+  refresh();
+  if(center) { state.tx=stage.clientWidth/2-node.x*state.scale; state.ty=stage.clientHeight/2-node.y*state.scale; transform(); }
+}
+function deselect() {
+  state.selected=null; $('detail').hidden=true; $('detailHint').hidden=false; $('neighborhood').value='all'; refresh();
+}
+
+// ---- interaction ----------------------------------------------------------------------------
+svg.addEventListener('pointerdown',event=>{
+  if(event.button!==0||drag) return;
+  const point=localPoint(event),target=event.target.closest('.node');
+  drag={pointer:event.pointerId,start:point,last:point,node:target?Number(target.dataset.id):null,moved:false};
+  svg.setPointerCapture(event.pointerId); svg.classList.add('dragging'); $('tooltip').hidden=true;
+});
+svg.addEventListener('pointermove',event=>{
+  if(!drag||event.pointerId!==drag.pointer) return;
+  const point=localPoint(event),dx=point.x-drag.last.x,dy=point.y-drag.last.y;
+  if(Math.hypot(point.x-drag.start.x,point.y-drag.start.y)>3) drag.moved=true;
+  if(drag.moved) {
+    if(drag.node!==null) { const node=nodes[drag.node]; node.x+=dx/state.scale; node.y+=dy/state.scale; geometry(drag.node); }
+    else { state.tx+=dx; state.ty+=dy; }
+    transform();
+  }
+  drag.last=point;
+});
+function endDrag(event) {
+  if(!drag||drag.pointer!==event.pointerId) return;
+  const finished=drag; drag=null; svg.classList.remove('dragging');
+  if(svg.hasPointerCapture(event.pointerId)) svg.releasePointerCapture(event.pointerId);
+  if(event.type==='pointerup'&&!finished.moved) { if(finished.node!==null) selectNode(finished.node); else deselect(); }
+}
+svg.addEventListener('pointerup',endDrag); svg.addEventListener('pointercancel',endDrag);
+svg.addEventListener('lostpointercapture',()=>{drag=null;svg.classList.remove('dragging');});
+svg.addEventListener('wheel',event=>{event.preventDefault();const point=localPoint(event);zoom(Math.exp(-event.deltaY*.0015),point.x,point.y);},{passive:false});
+svg.addEventListener('keydown',event=>{
+  const node=event.target.closest&&event.target.closest('.node');
+  if(node&&(event.key==='Enter'||event.key===' ')) { event.preventDefault(); selectNode(Number(node.dataset.id)); return; }
+  if(event.key==='Escape') deselect();
+  if(event.target!==svg) return;
+  if(event.key==='+'||event.key==='=') {event.preventDefault();zoom(1.25);}
+  if(event.key==='-') {event.preventDefault();zoom(.8);}
+  const moves={ArrowLeft:[35,0],ArrowRight:[-35,0],ArrowUp:[0,35],ArrowDown:[0,-35]};
+  if(moves[event.key]) {event.preventDefault();state.tx+=moves[event.key][0];state.ty+=moves[event.key][1];transform();}
+});
+let refreshQueued = false;
+function queueRefresh() { if (refreshQueued) return; refreshQueued = true; requestAnimationFrame(() => { refreshQueued = false; refresh(); }); }
+$('zoomIn').onclick=()=>zoom(1.25); $('zoomOut').onclick=()=>zoom(.8); $('fit').onclick=fit;
+$('minDegree').oninput=()=>{ syncOutputs(); queueRefresh(); };
+$('minDegree').onchange=()=>{ refresh(); fit(); };
+$('minWeight').oninput=()=>{ syncOutputs(); queueRefresh(); };
+$('signFilter').onchange=refresh;
+$('labels').oninput=()=>{ syncOutputs(); renderLabels(); };
+$('colorMode').onchange=()=>{updateGroups();refresh();};
+$('groupFilter').onchange=()=>{refresh();fit();};
+$('neighborhood').onchange=()=>{refresh();fit();};
+$('clearSelection').onclick=deselect;
+$('search').oninput=()=>{
+  const query=$('search').value.trim().toLocaleLowerCase(); $('searchResults').replaceChildren();
+  if(!query) return;
+  const found=byDegree.filter(id=>labelsLower[id].includes(query));
+  for(const id of found.slice(0,8)) button(nodes[id].label,()=>{selectNode(id,true);$('searchResults').replaceChildren();},$('searchResults'));
+  if(!found.length) $('searchResults').textContent='No matching names found.';
+};
+function resetControls() {
+  setSlider($('minDegree'),degreeScale,Math.min(Math.max(graph.meta.initialDegree,FLOOR),maxDegree),'ceil');
+  setSlider($('labels'),degreeScale,nodes[byDegree[Math.min(39,N-1)]].degree,'ceil');
+  setSlider($('minWeight'),linkScale,1,'ceil'); syncOutputs();
+  $('signFilter').value='all'; $('colorMode').value='community';
+}
+$('reset').onclick=()=>{
+  nodes.forEach((node,index)=>Object.assign(node,initialPositions[index]));
+  $('search').value=''; $('searchResults').replaceChildren(); resetControls();
+  state.selected=null; $('detail').hidden=true; $('detailHint').hidden=false; $('neighborhood').value='all';
+  updateGroups(); refresh(); fit();
+};
+function download(blob,name) {
+  const url=URL.createObjectURL(blob),link=document.createElement('a'); link.href=url; link.download=name; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+$('export').onclick=()=>{
+  const copy=svg.cloneNode(true); copy.setAttribute('xmlns',NS);
+  copy.setAttribute('width',stage.clientWidth); copy.setAttribute('height',stage.clientHeight);
+  copy.setAttribute('viewBox',`0 0 ${stage.clientWidth} ${stage.clientHeight}`);
+  copy.removeAttribute('tabindex'); copy.classList.remove('dragging');
+  const background=element('rect',{width:'100%',height:'100%',fill:'#fff'}); copy.insertBefore(background,copy.firstChild);
+  const style=element('style',{},copy);
+  style.textContent='.edge{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}.arrow{fill:#17352e;opacity:.85}.node-dot{vector-effect:non-scaling-stroke}.label{font-family:system-ui,sans-serif;font-weight:650;fill:#15252c;stroke:#fff;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:middle}';
+  copy.querySelectorAll('.hit,title').forEach(item=>item.remove());
+  copy.querySelectorAll('[style*="display: none"]').forEach(item=>item.remove());
+  download(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}),'reddit_hyperlink_network.svg');
+};
+new ResizeObserver(()=>{if(initialized) fit();}).observe(stage);
+resetControls(); updateGroups(); refresh(); fit(); initialized=true;
+</script>
+</body>
+</html>
