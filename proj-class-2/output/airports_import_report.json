@@ -1,0 +1,76 @@
+{
+  "accepted_airports": 3503,
+  "accepted_routes": 46389,
+  "excluded_rows": [
+    {
+      "line": 46391,
+      "src": "1  ",
+      "dest": "3  ",
+      "dist": "811",
+      "reason": "Endpoint absent from airport CSV"
+    },
+    {
+      "line": 46392,
+      "src": "1  ",
+      "dest": "4  ",
+      "dist": "214",
+      "reason": "Endpoint absent from airport CSV"
+    },
+    {
+      "line": 46393,
+      "src": "1  ",
+      "dest": "5  ",
+      "dist": "945",
+      "reason": "Endpoint absent from airport CSV"
+    },
+    {
+      "line": 46394,
+      "src": "1  ",
+      "dest": "6  ",
+      "dist": "576",
+      "reason": "Endpoint absent from airport CSV"
+    },
+    {
+      "line": 46395,
+      "src": "1  ",
+      "dest": "7  ",
+      "dist": "546",
+      "reason": "Endpoint absent from airport CSV"
+    },
+    {
+      "line": 46396,
+      "src": "1  ",
+      "dest": "8  ",
+      "dist": "729",
+      "reason": "Endpoint absent from airport CSV"
+    },
+    {
+      "line": 46397,
+      "src": "1  ",
+      "dest": "9  ",
+      "dist": "581",
+      "reason": "Endpoint absent from airport CSV"
+    },
+    {
+      "line": 46398,
+      "src": "1  ",
+      "dest": "10 ",
+      "dist": "533",
+      "reason": "Endpoint absent from airport CSV"
+    },
+    {
+      "line": 46399,
+      "src": "1  ",
+      "dest": "11 ",
+      "dist": "688",
+      "reason": "Endpoint absent from airport CSV"
+    },
+    {
+      "line": 46400,
+      "src": "1  ",
+      "dest": "12 ",
+      "dist": "759",
+      "reason": "Endpoint absent from airport CSV"
+    }
+  ]
+}
