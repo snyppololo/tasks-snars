@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>9/11 · Association network</title>
+  <style>
+    :root { color-scheme: light; --ink:#192e32; --muted:#657678; --line:#dce5e2; --accent:#17644f; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#fff; font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    button,input,select { font:inherit; }
+    button,select { cursor:pointer; }
+    button { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:7px; padding:7px 10px; }
+    button:hover { border-color:var(--accent); background:#f0f7f3; }
+    button:disabled { cursor:default; opacity:.45; }
+    :focus-visible { outline:3px solid #4faaa1; outline-offset:2px; }
+    header { height:83px; padding:16px 26px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:20px; }
+    .eyebrow { font-size:10px; font-weight:750; letter-spacing:1.8px; color:var(--accent); text-transform:uppercase; }
+    h1 { font-size:23px; font-weight:650; letter-spacing:-.7px; margin:2px 0 0; }
+    h2 { font-size:13px; margin:0 0 9px; }
+    h3 { font-size:19px; line-height:1.2; margin:0 0 12px; }
+    p { margin:7px 0; }
+    .muted { color:var(--muted); font-size:12px; }
+    .badge { border:1px solid var(--line); border-radius:20px; padding:6px 11px; font-size:12px; white-space:nowrap; }
+    main { height:calc(100dvh - 83px); display:grid; grid-template-columns:290px minmax(0,1fr); }
+    aside { overflow:auto; border-right:1px solid var(--line); background:#fbfcfb; }
+    section { padding:17px 20px; border-bottom:1px solid var(--line); }
+    label { display:block; font-size:12px; font-weight:600; margin:13px 0 5px; }
+    label:first-child { margin-top:0; }
+    input[type=search],select { width:100%; min-height:35px; padding:7px 9px; border:1px solid #cfdad6; border-radius:6px; background:#fff; color:var(--ink); }
+    input[type=range] { width:100%; accent-color:var(--accent); }
+    output { float:right; font-variant-numeric:tabular-nums; }
+    .list { display:grid; gap:3px; margin-top:7px; }
+    .list button { text-align:left; border-color:transparent; padding:5px 7px; font-size:12px; }
+    .list button:hover { border-color:var(--line); }
+    .list .number { float:right; color:var(--muted); margin-left:6px; font-variant-numeric:tabular-nums; }
+    .legend { display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; }
+    .legend button { padding:3px 7px; font-size:11px; display:flex; gap:5px; align-items:center; }
+    .legend button[aria-pressed=true] { border-color:var(--accent); background:#e9f3ed; }
+    .dot { width:7px; height:7px; border-radius:50%; display:inline-block; flex-shrink:0; }
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:12px 6px; }
+    .stat strong { display:block; font-size:21px; font-weight:600; font-variant-numeric:tabular-nums; }
+    .stat span { font-size:11px; color:var(--muted); }
+    .row { display:flex; gap:7px; align-items:center; }
+    .row>* { flex:1; }
+    .primary { background:var(--accent); color:white; border-color:var(--accent); }
+    .primary:hover { background:#104e3e; color:white; }
+    .close { float:right; padding:0 5px; font-size:20px; line-height:1.2; margin:-4px -6px 4px 6px; }
+    #detailHint { padding:13px; border:1px dashed #c4d4cd; border-radius:7px; }
+    #stage { position:relative; overflow:hidden; min-height:380px; background:#fff; }
+    #network { width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+    #network.dragging { cursor:grabbing; }
+    .edge { fill:none; stroke-linecap:round; vector-effect:non-scaling-stroke; pointer-events:none; }
+    .node { cursor:pointer; outline:none; }
+    .node:focus .node-dot { stroke:#172a2e; stroke-width:1.5; }
+    .hit { fill:transparent; }
+    .node-dot { vector-effect:non-scaling-stroke; }
+    .label { font-family:system-ui,sans-serif; font-weight:650; fill:#15252c; stroke:white; paint-order:stroke; stroke-linejoin:round; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
+    .tools { position:absolute; top:18px; right:20px; display:flex; gap:5px; background:#fff; padding:4px; border:1px solid var(--line); border-radius:9px; box-shadow:0 2px 12px #153e3210; }
+    .tools button { border:0; min-width:32px; font-size:17px; padding:4px 9px; }
+    .tools .fit { font-size:12px; }
+    .canvas-note { position:absolute; top:21px; left:22px; pointer-events:none; max-width:calc(100% - 225px); }
+    .canvas-note strong { display:block; font-size:12px; font-weight:600; }
+    .canvas-note span { font-size:11px; color:var(--muted); }
+    .status { position:absolute; bottom:0; left:0; right:0; padding:10px 20px; border-top:1px solid #eaf0ed; background:#fffffff2; display:flex; gap:12px; justify-content:space-between; pointer-events:none; font-size:11px; color:var(--muted); }
+    #tooltip { position:absolute; z-index:3; background:#17352e; color:#fff; padding:7px 10px; border-radius:6px; font-size:12px; pointer-events:none; max-width:250px; box-shadow:0 3px 15px #0002; }
+    details { font-size:12px; color:var(--muted); }
+    summary { cursor:pointer; color:var(--ink); font-weight:600; }
+    a { color:var(--accent); text-underline-offset:2px; }
+    [hidden] { display:none !important; }
+    @media(max-width:760px) {
+      header { padding:12px 16px; height:auto; min-height:83px; }
+      h1 { font-size:20px; } .badge { display:none; }
+      main { height:auto; display:flex; flex-direction:column-reverse; }
+      #stage { height:65dvh; min-height:420px; } aside { border-right:0; }
+      .canvas-note { left:12px; } .canvas-note span { display:none; }
+      .tools { right:12px; } .status { padding:8px 12px; }
+      #gestureHint { display:none; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div><div class="eyebrow">SNARS / Week 02 / Network explorer</div><h1>9/11 · Association network</h1></div>
+  <span class="badge">Undirected · unweighted graph</span>
+</header>
+<main>
+  <aside aria-label="Network controls">
+    <section>
+      <label for="search">Find a person</label>
+      <input id="search" type="search" placeholder="Name, e.g. Mohamed Atta" autocomplete="off">
+      <div id="searchResults" class="list" aria-live="polite"></div>
+      <label for="labels">Name labels: min. degree <output id="labelValue">5</output></label>
+      <input id="labels" type="range" min="0" max="22" value="5">
+      <p class="muted">Larger names indicate more connections. Zoom in to make room for more names.</p>
+      <label for="colorMode">Node and edge colors</label>
+      <select id="colorMode"><option value="community">Detected communities</option><option value="group">Original dataset groups</option></select>
+      <label for="groupFilter">Show</label>
+      <select id="groupFilter"></select>
+      <div id="legend" class="legend" aria-label="Color legend"></div>
+    </section>
+    <section id="selectionSection">
+      <div id="detailHint" class="muted">Select a node to view its details and explore its connections.</div>
+      <div id="detail" hidden>
+        <button id="clearSelection" class="close" aria-label="Clear selection">×</button>
+        <div class="eyebrow" style="margin-bottom:6px">Selected person</div>
+        <h3 id="personName"></h3>
+        <div id="personStats" class="stats"></div>
+        <p id="personGroup" class="muted"></p>
+        <label for="neighborhood">Explore connections</label>
+        <select id="neighborhood"><option value="all">Full network · highlight neighbors</option><option value="1">Direct neighbors only</option><option value="2">Up to two steps away</option></select>
+          <details style="margin-top:13px"><summary id="neighborsTitle">Direct connections</summary><div id="neighbors" class="list"></div></details>
+      </div>
+    </section>
+    <section>
+      <h2>The full network</h2>
+      <div class="stats" id="globalStats"></div>
+      <details style="margin-top:12px"><summary>More metrics</summary><div id="moreStats"></div></details>
+    </section>
+    <section>
+      <h2>Most connected</h2>
+      <div id="ranking" class="list"></div>
+      <p class="muted">Degree and betweenness are computed on the full network; filters only change the view.</p>
+    </section>
+    <section>
+      <div class="row"><button id="reset">Reset network</button><button id="export">Export SVG</button></div>
+      <details style="margin-top:15px"><summary>Data and methods</summary>
+        <p>Each node is a person; each edge is a documented association. This historical reconstruction uses public information and does not capture every relationship.</p>
+        <p>Communities are detected using greedy modularity maximization. Original groups retain the dataset codes 0–4 and represent a separate classification.</p>
+        <p>Node and label sizes reflect degree. Edges have equal width because the source provides no weights. Curvature is a visual choice.</p>
+        <p>Normalized betweenness measures how often a node lies on shortest paths. Centrality and group membership do not establish individual responsibility.</p>
+        <p>V. Krebs, <i>Mapping networks of terrorist cells</i> (2002). <a href="https://networks.skewed.de/net/terrorists_911" target="_blank" rel="noopener">CSV: Netzschleuder</a> · <a href="https://aaronclauset.github.io/datacode.htm" target="_blank" rel="noopener">Aaron Clauset’s archive</a>.</p>
+      </details>
+    </section>
+  </aside>
+  <div id="stage">
+    <svg id="network" role="img" aria-label="Interactive network: use the controls to zoom and search to select people" tabindex="0">
+      <defs id="gradients"></defs><g id="viewport"><g id="edges"></g><g id="nodes"></g><g id="nodeLabels"></g></g>
+    </svg>
+    <div class="canvas-note"><strong id="colorCaption">Detected communities</strong><span>Color by group · size by degree</span></div>
+    <div class="tools" aria-label="Zoom"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="fit" class="fit">Fit</button></div>
+    <div id="tooltip" hidden></div>
+    <div class="status"><span id="visibleStats" aria-live="polite"></span><span id="gestureHint">Scroll: zoom · drag: pan · click: details</span><span id="zoomStatus"></span></div>
+  </div>
+</main>
+<script id="graph-data" type="application/json">{"meta": {"title": "9/11 · Association network", "source": "https://networks.skewed.de/net/terrorists_911", "nodes": 62, "edges": 152, "components": 1, "communities": 5, "density": 0.08038075092543628, "clustering": 0.48637155591614795, "averagePath": 2.9455314648334214, "diameter": 5, "seed": 42}, "nodes": [{"id": 0, "label": "Samir Kashk", "original_id": "1", "group": "4", "degree": 1, "betweenness": 0.0, "community": 2, "x": -467.464, "y": 50.469}, {"id": 1, "label": "Essid Sami Ben Khemais", "original_id": "5", "group": "4", "degree": 11, "betweenness": 0.2513516083188215, "community": 2, "x": -307.979, "y": 67.656}, {"id": 2, "label": "Madjid Sahoune", "original_id": "2", "group": "4", "degree": 1, "betweenness": 0.0, "community": 2, "x": -410.386, "y": -26.469}, {"id": 3, "label": "Fahid al Shakri", "original_id": "3", "group": "4", "degree": 1, "betweenness": 0.0, "community": 2, "x": -446.059, "y": 7.05}, {"id": 4, "label": "Lased Ben Heni", "original_id": "4", "group": "4", "degree": 2, "betweenness": 0.0, "community": 2, "x": -445.955, "y": 99.599}, {"id": 5, "label": "Mohamed Bensakhria", "original_id": "7", "group": "4", "degree": 4, "betweenness": 0.0038706739526411667, "community": 2, "x": -384.163, "y": 128.763}, {"id": 6, "label": "Seifallah ben Hassine", "original_id": "6", "group": "4", "degree": 2, "betweenness": 0.0, "community": 2, "x": -334.016, "y": 123.956}, {"id": 7, "label": "Mehdi Khammoun", "original_id": "8", "group": "4", "degree": 3, "betweenness": 0.000546448087431694, "community": 2, "x": -415.314, "y": 167.802}, {"id": 8, "label": "Essoussi Laaroussi", "original_id": "9", "group": "4", "degree": 2, "betweenness": 0.0, "community": 2, "x": -349.46, "y": 168.164}, {"id": 9, "label": "Tarek Maaroufi", "original_id": "10", "group": "4", "degree": 6, "betweenness": 0.03579234972677595, "community": 2, "x": -254.465, "y": 167.988}, {"id": 10, "label": "Haydar Abu Doha", "original_id": "11", "group": "4", "degree": 3, "betweenness": 0.006693989071038252, "community": 2, "x": -334.715, "y": 212.116}, {"id": 11, "label": "Mohamed Atta", "original_id": "32", "group": "0", "degree": 22, "betweenness": 0.5870030455276356, "community": 3, "x": 23.677, "y": -48.423}, {"id": 12, "label": "Abu Qatada", "original_id": "13", "group": "4", "degree": 5, "betweenness": 0.04904371584699443, "community": 4, "x": -145.663, "y": 294.811}, {"id": 13, "label": "Imad Eddin Barakat Yarkas", "original_id": "23", "group": "4", "degree": 4, "betweenness": 0.030979903520887093, "community": 3, "x": -92.362, "y": 124.714}, {"id": 14, "label": "Ahmed Ressam", "original_id": "12", "group": "4", "degree": 2, "betweenness": 0.0069672131147540985, "community": 2, "x": -213.83, "y": 266.556}, {"id": 15, "label": "Zacarias Moussaoui", "original_id": "22", "group": "4", "degree": 7, "betweenness": 0.22700364298724918, "community": 4, "x": -56.395, "y": 232.783}, {"id": 16, "label": "Abu Walid", "original_id": "14", "group": "4", "degree": 3, "betweenness": 0.0025045537340619307, "community": 4, "x": -165.954, "y": 437.177}, {"id": 17, "label": "Djamal Beghal", "original_id": "18", "group": "4", "degree": 8, "betweenness": 0.12108378870673933, "community": 4, "x": -109.476, "y": 451.07}, {"id": 18, "label": "Kamel Daoudi", "original_id": "19", "group": "4", "degree": 3, "betweenness": 0.0004098360655737705, "community": 4, "x": -109.827, "y": 501.743}, {"id": 19, "label": "Jean-Marc Grandvisir", "original_id": "15", "group": "4", "degree": 1, "betweenness": 0.0, "community": 4, "x": -64.894, "y": 589.639}, {"id": 20, "label": "Abu Zubeida", "original_id": "16", "group": "4", "degree": 1, "betweenness": 0.0, "community": 4, "x": -178.96, "y": 580.136}, {"id": 21, "label": "Mizar Trabelsi", "original_id": "17", "group": "4", "degree": 1, "betweenness": 0.0, "community": 4, "x": -123.42, "y": 600.0}, {"id": 22, "label": "Jerome Courtaillier", "original_id": "20", "group": "4", "degree": 4, "betweenness": 0.014162112932604736, "community": 4, "x": -65.187, "y": 397.656}, {"id": 23, "label": "David Courtaillier", "original_id": "21", "group": "4", "degree": 2, "betweenness": 0.0, "community": 4, "x": -15.385, "y": 356.464}, {"id": 24, "label": "Ramzi Bin al-Shibh", "original_id": "24", "group": "4", "degree": 10, "betweenness": 0.04829079845473288, "community": 3, "x": 36.518, "y": 57.743}, {"id": 25, "label": "Mohammed Belfas", "original_id": "25", "group": "4", "degree": 2, "betweenness": 0.0, "community": 3, "x": 105.123, "y": 145.111}, {"id": 26, "label": "Agus Budiman", "original_id": "29", "group": "4", "degree": 5, "betweenness": 0.010741608118657296, "community": 3, "x": 89.463, "y": 44.529}, {"id": 27, "label": "Mounir El Motassadeq", "original_id": "30", "group": "4", "degree": 4, "betweenness": 0.0, "community": 3, "x": 37.3, "y": 3.119}, {"id": 28, "label": "Zakariya Essabar", "original_id": "31", "group": "4", "degree": 5, "betweenness": 0.0, "community": 3, "x": 77.506, "y": -19.105}, {"id": 29, "label": "Said Bahaji", "original_id": "36", "group": "4", "degree": 8, "betweenness": 0.002868852459016393, "community": 3, "x": 102.336, "y": 2.012}, {"id": 30, "label": "Ziad Jarrah", "original_id": "37", "group": "2", "degree": 9, "betweenness": 0.01381928181108509, "community": 0, "x": 128.473, "y": -73.933}, {"id": 31, "label": "Marwan Al-Shehhi", "original_id": "38", "group": "3", "degree": 18, "betweenness": 0.08903488284635824, "community": 0, "x": 93.269, "y": -96.631}, {"id": 32, "label": "Abdelghani Mzoudi", "original_id": "26", "group": "4", "degree": 1, "betweenness": 0.0, "community": 3, "x": -111.681, "y": -103.715}, {"id": 33, "label": "Ahmed Khalil Ibrahim Samir Al-Ani", "original_id": "27", "group": "4", "degree": 1, "betweenness": 0.0, "community": 3, "x": -102.762, "y": -35.423}, {"id": 34, "label": "Mustafa Ahmed al-Hisawi", "original_id": "28", "group": "4", "degree": 4, "betweenness": 0.0024453278961475682, "community": 1, "x": -14.44, "y": -126.945}, {"id": 35, "label": "Fayez Ahmed", "original_id": "33", "group": "3", "degree": 8, "betweenness": 0.025758928381879202, "community": 1, "x": 7.766, "y": -181.505}, {"id": 36, "label": "Waleed Alshehri", "original_id": "40", "group": "0", "degree": 6, "betweenness": 0.0007513661202185793, "community": 1, "x": 35.775, "y": -180.081}, {"id": 37, "label": "Mamoun Darkazanli", "original_id": "35", "group": "4", "degree": 4, "betweenness": 0.03278688524590164, "community": 3, "x": 167.417, "y": 23.762}, {"id": 38, "label": "Wail Alshehri", "original_id": "39", "group": "0", "degree": 6, "betweenness": 0.0024453278961475682, "community": 1, "x": 34.645, "y": -141.377}, {"id": 39, "label": "Satam Suqami", "original_id": "42", "group": "0", "degree": 8, "betweenness": 0.050370559919740265, "community": 1, "x": 46.765, "y": -222.203}, {"id": 40, "label": "Abdul Aziz Al-Omari", "original_id": "43", "group": "0", "degree": 9, "betweenness": 0.022791924226350447, "community": 1, "x": 104.547, "y": -161.683}, {"id": 41, "label": "Lotfi Raissi", "original_id": "44", "group": "4", "degree": 5, "betweenness": 0.011695290137913088, "community": 0, "x": 187.704, "y": -71.43}, {"id": 42, "label": "Ahmed Al Haznawi", "original_id": "45", "group": "2", "degree": 4, "betweenness": 0.015141382600398995, "community": 1, "x": 103.389, "y": -198.677}, {"id": 43, "label": "Hani Hanjour", "original_id": "51", "group": "1", "degree": 13, "betweenness": 0.126221563803531, "community": 0, "x": 221.845, "y": -142.131}, {"id": 44, "label": "Nawaf Alhazmi", "original_id": "57", "group": "1", "degree": 11, "betweenness": 0.1540654002949085, "community": 0, "x": 218.753, "y": -260.348}, {"id": 45, "label": "Mohand Alshehri", "original_id": "41", "group": "3", "degree": 2, "betweenness": 0.000546448087431694, "community": 1, "x": 1.347, "y": -313.179}, {"id": 46, "label": "Mamduh Mahmud Salim", "original_id": "34", "group": "4", "degree": 1, "betweenness": 0.0, "community": 3, "x": 288.309, "y": 117.891}, {"id": 47, "label": "Salem Alhazmi", "original_id": "50", "group": "1", "degree": 8, "betweenness": 0.01256686695211285, "community": 0, "x": 202.291, "y": -183.095}, {"id": 48, "label": "Hamza Alghamdi", "original_id": "48", "group": "3", "degree": 7, "betweenness": 0.022177808530267542, "community": 1, "x": 121.389, "y": -275.219}, {"id": 49, "label": "Raed Hijazi", "original_id": "46", "group": "4", "degree": 3, "betweenness": 0.0008530661809350333, "community": 1, "x": 50.78, "y": -377.977}, {"id": 50, "label": "Nabil al-Marabh", "original_id": "47", "group": "4", "degree": 4, "betweenness": 0.00254922369676468, "community": 1, "x": 88.527, "y": -344.355}, {"id": 51, "label": "Ahmed Alghamdi", "original_id": "49", "group": "3", "degree": 5, "betweenness": 0.006945094977881864, "community": 1, "x": 166.63, "y": -250.543}, {"id": 52, "label": "Rayed Mohammed Abdullah", "original_id": "53", "group": "4", "degree": 4, "betweenness": 0.000819672131147541, "community": 0, "x": 318.489, "y": -91.854}, {"id": 53, "label": "Saeed Alghamdi", "original_id": "62", "group": "2", "degree": 6, "betweenness": 0.011671870934166018, "community": 1, "x": 138.81, "y": -337.908}, {"id": 54, "label": "Ahmed Alnami", "original_id": "61", "group": "2", "degree": 3, "betweenness": 0.0, "community": 1, "x": 192.87, "y": -374.108}, {"id": 55, "label": "Majed Moqed", "original_id": "55", "group": "1", "degree": 4, "betweenness": 0.0, "community": 0, "x": 293.631, "y": -214.31}, {"id": 56, "label": "Khalid Al-Mihdhar", "original_id": "56", "group": "1", "degree": 6, "betweenness": 0.005610200364298724, "community": 0, "x": 299.196, "y": -258.044}, {"id": 57, "label": "Bandar Alhazmi", "original_id": "52", "group": "4", "degree": 2, "betweenness": 0.0, "community": 0, "x": 375.269, "y": -95.648}, {"id": 58, "label": "Raisal Al Salmi", "original_id": "54", "group": "4", "degree": 2, "betweenness": 0.0, "community": 0, "x": 373.899, "y": -143.011}, {"id": 59, "label": "Osama Awadallah", "original_id": "58", "group": "4", "degree": 3, "betweenness": 0.0, "community": 0, "x": 330.465, "y": -344.85}, {"id": 60, "label": "Abdussattar Shaikh", "original_id": "59", "group": "4", "degree": 3, "betweenness": 0.0, "community": 0, "x": 357.041, "y": -317.502}, {"id": 61, "label": "Mohamed Abdi", "original_id": "60", "group": "4", "degree": 1, "betweenness": 0.0, "community": 0, "x": 299.0, "y": -408.799}], "edges": [{"source": 0, "target": 1}, {"source": 1, "target": 2}, {"source": 1, "target": 3}, {"source": 1, "target": 4}, {"source": 1, "target": 6}, {"source": 1, "target": 5}, {"source": 1, "target": 7}, {"source": 1, "target": 8}, {"source": 1, "target": 9}, {"source": 1, "target": 10}, {"source": 1, "target": 11}, {"source": 4, "target": 5}, {"source": 5, "target": 7}, {"source": 5, "target": 9}, {"source": 6, "target": 9}, {"source": 7, "target": 10}, {"source": 8, "target": 9}, {"source": 9, "target": 12}, {"source": 9, "target": 13}, {"source": 10, "target": 14}, {"source": 11, "target": 15}, {"source": 11, "target": 13}, {"source": 11, "target": 24}, {"source": 11, "target": 32}, {"source": 11, "target": 33}, {"source": 11, "target": 34}, {"source": 11, "target": 26}, {"source": 11, "target": 27}, {"source": 11, "target": 28}, {"source": 11, "target": 35}, {"source": 11, "target": 37}, {"source": 11, "target": 29}, {"source": 11, "target": 30}, {"source": 11, "target": 31}, {"source": 11, "target": 38}, {"source": 11, "target": 39}, {"source": 11, "target": 40}, {"source": 11, "target": 41}, {"source": 11, "target": 42}, {"source": 11, "target": 43}, {"source": 11, "target": 44}, {"source": 12, "target": 16}, {"source": 12, "target": 17}, {"source": 12, "target": 15}, {"source": 12, "target": 13}, {"source": 13, "target": 24}, {"source": 14, "target": 15}, {"source": 15, "target": 17}, {"source": 15, "target": 22}, {"source": 15, "target": 23}, {"source": 15, "target": 24}, {"source": 16, "target": 17}, {"source": 16, "target": 18}, {"source": 17, "target": 19}, {"source": 17, "target": 20}, {"source": 17, "target": 21}, {"source": 17, "target": 18}, {"source": 17, "target": 22}, {"source": 18, "target": 22}, {"source": 22, "target": 23}, {"source": 24, "target": 25}, {"source": 24, "target": 26}, {"source": 24, "target": 27}, {"source": 24, "target": 28}, {"source": 24, "target": 29}, {"source": 24, "target": 30}, {"source": 24, "target": 31}, {"source": 25, "target": 26}, {"source": 26, "target": 29}, {"source": 26, "target": 31}, {"source": 27, "target": 29}, {"source": 27, "target": 31}, {"source": 28, "target": 29}, {"source": 28, "target": 30}, {"source": 28, "target": 31}, {"source": 29, "target": 37}, {"source": 29, "target": 30}, {"source": 29, "target": 31}, {"source": 30, "target": 31}, {"source": 30, "target": 41}, {"source": 30, "target": 42}, {"source": 30, "target": 47}, {"source": 30, "target": 43}, {"source": 31, "target": 34}, {"source": 31, "target": 35}, {"source": 31, "target": 37}, {"source": 31, "target": 38}, {"source": 31, "target": 36}, {"source": 31, "target": 39}, {"source": 31, "target": 40}, {"source": 31, "target": 41}, {"source": 31, "target": 48}, {"source": 31, "target": 47}, {"source": 31, "target": 43}, {"source": 34, "target": 35}, {"source": 34, "target": 36}, {"source": 35, "target": 38}, {"source": 35, "target": 36}, {"source": 35, "target": 45}, {"source": 35, "target": 39}, {"source": 35, "target": 40}, {"source": 36, "target": 38}, {"source": 36, "target": 39}, {"source": 36, "target": 40}, {"source": 37, "target": 46}, {"source": 38, "target": 39}, {"source": 38, "target": 40}, {"source": 39, "target": 40}, {"source": 39, "target": 49}, {"source": 39, "target": 50}, {"source": 40, "target": 51}, {"source": 40, "target": 47}, {"source": 40, "target": 43}, {"source": 41, "target": 43}, {"source": 41, "target": 52}, {"source": 42, "target": 48}, {"source": 42, "target": 53}, {"source": 43, "target": 51}, {"source": 43, "target": 47}, {"source": 43, "target": 57}, {"source": 43, "target": 52}, {"source": 43, "target": 58}, {"source": 43, "target": 55}, {"source": 43, "target": 56}, {"source": 43, "target": 44}, {"source": 44, "target": 48}, {"source": 44, "target": 47}, {"source": 44, "target": 55}, {"source": 44, "target": 56}, {"source": 44, "target": 59}, {"source": 44, "target": 60}, {"source": 44, "target": 61}, {"source": 44, "target": 54}, {"source": 44, "target": 53}, {"source": 45, "target": 48}, {"source": 47, "target": 51}, {"source": 47, "target": 55}, {"source": 47, "target": 56}, {"source": 48, "target": 51}, {"source": 48, "target": 54}, {"source": 48, "target": 53}, {"source": 49, "target": 50}, {"source": 49, "target": 53}, {"source": 50, "target": 51}, {"source": 50, "target": 53}, {"source": 52, "target": 57}, {"source": 52, "target": 58}, {"source": 53, "target": 54}, {"source": 55, "target": 56}, {"source": 56, "target": 59}, {"source": 56, "target": 60}, {"source": 59, "target": 60}]}</script>
+<script>
+'use strict';
+const graph = JSON.parse(document.getElementById('graph-data').textContent);
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const palette = ['#df4289','#119dcc','#ad5adc','#ed9c22','#36a75c','#e66d4f','#526ce0','#39b7aa'];
+const nodes = new Map(graph.nodes.map(node => [node.id, {...node}]));
+const adjacency = new Map(graph.nodes.map(node => [node.id, new Set()]));
+graph.edges.forEach(edge => { adjacency.get(edge.source).add(edge.target); adjacency.get(edge.target).add(edge.source); });
+const maxDegree = Math.max(1, ...graph.nodes.map(node => node.degree));
+const svg = $('network');
+const stage = $('stage');
+const state = {selected:null, scale:1, tx:0, ty:0, visible:new Set(), edges:[]};
+const nodeElements = new Map(), labelElements = new Map(), edgeElements = [];
+const initialPositions = new Map(graph.nodes.map(node => [node.id, {x:node.x, y:node.y}]));
+const measure = document.createElement('canvas').getContext('2d');
+let initialized = false;
+
+function element(name, attributes, parent) {
+  const item = document.createElementNS(NS, name);
+  for (const [key, value] of Object.entries(attributes)) item.setAttribute(key, value);
+  if (parent) parent.appendChild(item);
+  return item;
+}
+function button(text, action, parent) {
+  const item = document.createElement('button');
+  item.textContent = text; item.addEventListener('click', action); parent.appendChild(item);
+  return item;
+}
+function stat(parent, value, label, title='') {
+  const item = document.createElement('div'); item.className='stat'; item.title=title;
+  const number=document.createElement('strong'), caption=document.createElement('span');
+  number.textContent=value; caption.textContent=label; item.append(number,caption); parent.appendChild(item);
+}
+function format(value, digits=2) { return value.toLocaleString('en-US', {maximumFractionDigits:digits}); }
+function key(node) { return String(node[$('colorMode').value]); }
+function groupName(value) { return $('colorMode').value === 'community' ? `Community ${Number(value)+1}` : `Group ${value}`; }
+function color(node) { return palette[Number(key(node)) % palette.length]; }
+function radius(node) { return 1.2 + 4.7 * Math.pow(node.degree/maxDegree, 1.55); }
+function localPoint(event) { const box=svg.getBoundingClientRect(); return {x:event.clientX-box.left,y:event.clientY-box.top}; }
+
+for (const [index, edge] of graph.edges.entries()) {
+  const gradient=element('linearGradient',{id:`edge-gradient-${index}`,gradientUnits:'userSpaceOnUse'},$('gradients'));
+  const start=element('stop',{offset:'0%'},gradient), end=element('stop',{offset:'100%'},gradient);
+  const path=element('path',{class:'edge',stroke:`url(#edge-gradient-${index})`},$('edges'));
+  edgeElements.push({edge,path,gradient,start,end});
+}
+for (const node of nodes.values()) {
+  const group=element('g',{class:'node','data-id':node.id,tabindex:0,role:'button','aria-label':`${node.label}, ${node.degree} connections`},$('nodes'));
+  element('circle',{class:'hit',r:10},group);
+  element('circle',{class:'node-dot',r:radius(node)},group);
+  const title=element('title',{},group); title.textContent=`${node.label} · degree ${node.degree}`;
+  const label=element('text',{class:'label'},$('nodeLabels')); label.textContent=node.label;
+  nodeElements.set(node.id,group); labelElements.set(node.id,label);
+  group.addEventListener('keydown',event => { if(event.key==='Enter'||event.key===' ') { event.preventDefault(); selectNode(node.id); } });
+  group.addEventListener('pointerenter',event => {
+    if(drag) return;
+    const point=localPoint(event);
+    $('tooltip').textContent=`${node.label} · ${node.degree} connections`;
+    $('tooltip').hidden=false;
+    $('tooltip').style.left=`${Math.max(8,Math.min(point.x+14,stage.clientWidth-260))}px`;
+    $('tooltip').style.top=`${Math.max(8,Math.min(point.y+14,stage.clientHeight-50))}px`;
+  });
+  group.addEventListener('pointerleave',() => { $('tooltip').hidden=true; });
+}
+
+stat($('globalStats'),graph.meta.nodes,'people');
+stat($('globalStats'),graph.meta.edges,'associations');
+stat($('globalStats'),format(graph.meta.density*100,1)+'%','density','Fraction of all possible edges that are present');
+stat($('globalStats'),graph.meta.communities,'detected communities');
+$('moreStats').textContent=`Connected components: ${graph.meta.components}. Average clustering: ${format(graph.meta.clustering,3)}. Average path length: ${graph.meta.averagePath===null?'undefined':format(graph.meta.averagePath)}. Diameter: ${graph.meta.diameter??'undefined'}.`;
+$('labels').max=maxDegree;
+for(const node of [...nodes.values()].sort((a,b)=>b.degree-a.degree).slice(0,8)) {
+  const item=button(node.label,()=>selectNode(node.id,true),$('ranking'));
+  const number=document.createElement('span'); number.className='number'; number.textContent=node.degree; item.appendChild(number);
+}
+
+function updateGroups() {
+  $('groupFilter').replaceChildren(new Option('Full network','all'));
+  $('legend').replaceChildren();
+  const keys=[...new Set([...nodes.values()].map(key))].sort((a,b)=>Number(a)-Number(b));
+  for(const value of keys) {
+    const count=[...nodes.values()].filter(node=>key(node)===value).length;
+    $('groupFilter').add(new Option(`${groupName(value)} · ${count}`,value));
+    const item=button(`${groupName(value)} · ${count}`,()=>{
+      $('groupFilter').value=$('groupFilter').value===value?'all':value;  refresh(); fit();
+    },$('legend'));
+    item.dataset.group=value;
+    const dot=document.createElement('span'); dot.className='dot'; dot.style.background=palette[Number(value)%palette.length]; item.prepend(dot);
+  }
+  $('colorCaption').textContent=$('colorMode').selectedOptions[0].textContent;
+}
+function computeVisible() {
+  let allowed=new Set(nodes.keys());
+  if(state.selected!==null && $('neighborhood').value!=='all') {
+    allowed=new Set([state.selected]); let frontier=[state.selected];
+    for(let step=0;step<Number($('neighborhood').value);step++) {
+      const next=[];
+      for(const id of frontier) for(const neighbor of adjacency.get(id)) if(!allowed.has(neighbor)) { allowed.add(neighbor); next.push(neighbor); }
+      frontier=next;
+    }
+  }
+  state.visible=new Set([...allowed].filter(id=>$('groupFilter').value==='all'||key(nodes.get(id))===$('groupFilter').value));
+  state.edges=graph.edges.filter(edge=>state.visible.has(edge.source)&&state.visible.has(edge.target));
+}
+function componentCount() {
+  const unseen=new Set(state.visible); let count=0;
+  while(unseen.size) {
+    count++; const queue=[unseen.values().next().value]; unseen.delete(queue[0]);
+    for(let i=0;i<queue.length;i++) for(const neighbor of adjacency.get(queue[i])) if(unseen.delete(neighbor)) queue.push(neighbor);
+  }
+  return count;
+}
+function geometry() {
+  for(const item of edgeElements) {
+    const a=nodes.get(item.edge.source), b=nodes.get(item.edge.target);
+    const dx=b.x-a.x,dy=b.y-a.y;
+    item.path.setAttribute('d',`M${a.x},${a.y} Q${(a.x+b.x)/2-dy*.13},${(a.y+b.y)/2+dx*.13} ${b.x},${b.y}`);
+    for(const [key,value] of Object.entries({x1:a.x,y1:a.y,x2:b.x,y2:b.y})) item.gradient.setAttribute(key,value);
+    item.start.setAttribute('stop-color',color(a)); item.end.setAttribute('stop-color',color(b));
+  }
+  for(const node of nodes.values()) {
+    const item=nodeElements.get(node.id); item.setAttribute('transform',`translate(${node.x} ${node.y})`);
+    item.querySelector('.node-dot').setAttribute('fill',color(node));
+  }
+}
+function refresh() {
+  computeVisible();
+  const hasSelected=state.selected!==null && state.visible.has(state.selected);
+  for(const {edge,path} of edgeElements) {
+    const visible=state.visible.has(edge.source)&&state.visible.has(edge.target);
+    path.style.display=visible?'':'none';
+    const touching=edge.source===state.selected||edge.target===state.selected;
+    const active=hasSelected ? touching : true;
+    path.setAttribute('opacity',active ? (hasSelected ? .9 : .65) : .07);
+    path.setAttribute('stroke-width',hasSelected&&touching?1.2:.75);
+  }
+  for(const node of nodes.values()) {
+    const item=nodeElements.get(node.id), visible=state.visible.has(node.id);
+    item.style.display=visible?'':'none'; item.setAttribute('tabindex',visible?'0':'-1');
+    const active=!hasSelected||node.id===state.selected||adjacency.get(state.selected).has(node.id);
+    item.setAttribute('opacity',active?1:.23);
+    const dot=item.querySelector('.node-dot');
+    dot.setAttribute('stroke',node.id===state.selected?'#17352e':'#fff');
+    dot.setAttribute('stroke-width',node.id===state.selected?1.7:.45);
+  }
+  for(const item of $('legend').children) item.setAttribute('aria-pressed',item.dataset.group===$('groupFilter').value);
+  const count=componentCount();
+  $('visibleStats').textContent=`${state.visible.size}/${nodes.size} people · ${state.edges.length}/${graph.edges.length} edges · ${count} ${count===1?'component':'components'}`;
+  geometry(); transform();
+}
+function renderLabels() {
+  const boxes=[]; const width=stage.clientWidth,height=stage.clientHeight;
+  const selectedVisible=state.visible.has(state.selected);
+  const ordered=[...nodes.values()].sort((a,b)=>Number(b.id===state.selected)-Number(a.id===state.selected)||b.degree-a.degree||a.id-b.id);
+  for(const node of ordered) {
+    const label=labelElements.get(node.id);
+    label.style.display='none';
+    const forced=node.id===state.selected;
+    if(!state.visible.has(node.id)||(!forced&&node.degree<Number($('labels').value))) continue;
+    const sx=node.x*state.scale+state.tx,sy=node.y*state.scale+state.ty;
+    if(sx<0||sx>width||sy<65||sy>height-35) continue;
+    const size=11+15*Math.pow(node.degree/maxDegree,.85);
+    measure.font=`650 ${size}px system-ui`;
+    const w=measure.measureText(node.label).width+9, h=size+7;
+    let chosen=null;
+    for(const dy of [-radius(node)*state.scale-h/2-3,radius(node)*state.scale+h/2+3,-h*1.8,h*1.8]) {
+      const box={left:sx-w/2,right:sx+w/2,top:sy+dy-h/2,bottom:sy+dy+h/2};
+      const inside=box.left>=6&&box.right<=width-6&&box.top>=63&&box.bottom<=height-33;
+      const overlaps=boxes.some(other=>box.left<other.right&&box.right>other.left&&box.top<other.bottom&&box.bottom>other.top);
+      if(inside && !overlaps) { chosen={box,dy}; break; }
+    }
+    if(!chosen) continue;
+    boxes.push(chosen.box); label.style.display='';
+    label.setAttribute('x',node.x); label.setAttribute('y',node.y+chosen.dy/state.scale);
+    label.setAttribute('font-size',size/state.scale); label.setAttribute('stroke-width',3/state.scale);
+    const active=!selectedVisible||node.id===state.selected||adjacency.get(state.selected).has(node.id);
+    label.setAttribute('opacity',active?1:.25);
+  }
+}
+function transform() {
+  $('viewport').setAttribute('transform',`translate(${state.tx} ${state.ty}) scale(${state.scale})`);
+  for(const [id,item] of nodeElements) {
+    item.querySelector('.hit').setAttribute('r',Math.max(9/state.scale,6));
+    item.querySelector('.node-dot').setAttribute('r',Math.max(radius(nodes.get(id)),.8/state.scale)+(id===state.selected?1.3:0));
+  }
+  $('zoomStatus').textContent=`${Math.round(state.scale*100)}%`;
+  renderLabels();
+}
+function fit() {
+  const visible=[...state.visible].map(id=>nodes.get(id));
+  if(!visible.length) return;
+  const xs=visible.map(node=>node.x),ys=visible.map(node=>node.y);
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const width=stage.clientWidth,height=stage.clientHeight;
+  state.scale=Math.max(.1,Math.min(2.4,(width-140)/Math.max(160,maxX-minX),(height-175)/Math.max(160,maxY-minY)));
+  state.tx=width/2-(minX+maxX)/2*state.scale;
+  state.ty=(height+20)/2-(minY+maxY)/2*state.scale;
+  transform();
+}
+function zoom(factor,x=stage.clientWidth/2,y=stage.clientHeight/2) {
+  const next=Math.max(.08,Math.min(12,state.scale*factor)),ratio=next/state.scale;
+  state.tx=x-(x-state.tx)*ratio; state.ty=y-(y-state.ty)*ratio; state.scale=next; transform();
+}
+function selectNode(id,center=false) {
+  state.selected=id; 
+  // Search and ranking always reveal their result, including one hidden by a filter.
+  if(!state.visible.has(id)) { $('groupFilter').value='all'; $('neighborhood').value='all'; }
+  $('detail').hidden=false; $('detailHint').hidden=true;
+  const node=nodes.get(id);
+  $('personName').textContent=node.label; $('personStats').replaceChildren();
+  stat($('personStats'),node.degree,'connections (degree)');
+  stat($('personStats'),format(node.betweenness*100,1)+'%','normalized betweenness','Fraction of shortest paths between other pairs that pass through this node, splitting credit when multiple shortest paths exist');
+  $('personGroup').textContent=`Detected community ${node.community+1} · original group ${node.group}`;
+  $('neighbors').replaceChildren();
+  for(const neighbor of [...adjacency.get(id)].map(n=>nodes.get(n)).sort((a,b)=>b.degree-a.degree)) button(neighbor.label,()=>selectNode(neighbor.id,true),$('neighbors'));
+  $('neighborsTitle').textContent=`Direct connections (${node.degree})`;
+  refresh();
+  if(center) { state.tx=stage.clientWidth/2-node.x*state.scale; state.ty=stage.clientHeight/2-node.y*state.scale; transform(); }
+}
+function deselect() {
+  state.selected=null;  $('detail').hidden=true; $('detailHint').hidden=false; $('neighborhood').value='all'; refresh();
+}
+let drag=null;
+svg.addEventListener('pointerdown',event=>{
+  if(event.button!==0||drag) return;
+  const point=localPoint(event),target=event.target.closest('.node');
+  drag={pointer:event.pointerId,start:point,last:point,node:target?Number(target.dataset.id):null,moved:false};
+  svg.setPointerCapture(event.pointerId); svg.classList.add('dragging'); $('tooltip').hidden=true;
+});
+svg.addEventListener('pointermove',event=>{
+  if(!drag||event.pointerId!==drag.pointer) return;
+  const point=localPoint(event),dx=point.x-drag.last.x,dy=point.y-drag.last.y;
+  if(Math.hypot(point.x-drag.start.x,point.y-drag.start.y)>3) drag.moved=true;
+  if(drag.moved) {
+    if(drag.node!==null) { const node=nodes.get(drag.node); node.x+=dx/state.scale; node.y+=dy/state.scale; geometry(); }
+    else { state.tx+=dx; state.ty+=dy; }
+    transform();
+  }
+  drag.last=point;
+});
+function endDrag(event) {
+  if(!drag||drag.pointer!==event.pointerId) return;
+  const finished=drag; drag=null; svg.classList.remove('dragging');
+  if(svg.hasPointerCapture(event.pointerId)) svg.releasePointerCapture(event.pointerId);
+  if(event.type==='pointerup'&&!finished.moved) { if(finished.node!==null) selectNode(finished.node); else deselect(); }
+}
+svg.addEventListener('pointerup',endDrag); svg.addEventListener('pointercancel',endDrag);
+svg.addEventListener('lostpointercapture',()=>{drag=null;svg.classList.remove('dragging');});
+svg.addEventListener('wheel',event=>{event.preventDefault();const point=localPoint(event);zoom(Math.exp(-event.deltaY*.0015),point.x,point.y);},{passive:false});
+svg.addEventListener('keydown',event=>{
+  if(event.key==='Escape') deselect();
+  if(event.target!==svg) return;
+  if(event.key==='+'||event.key==='=') {event.preventDefault();zoom(1.25);}
+  if(event.key==='-') {event.preventDefault();zoom(.8);}
+  const moves={ArrowLeft:[35,0],ArrowRight:[-35,0],ArrowUp:[0,35],ArrowDown:[0,-35]};
+  if(moves[event.key]) {event.preventDefault();state.tx+=moves[event.key][0];state.ty+=moves[event.key][1];transform();}
+});
+$('zoomIn').onclick=()=>zoom(1.25); $('zoomOut').onclick=()=>zoom(.8); $('fit').onclick=fit;
+$('labels').oninput=()=>{ $('labelValue').value=$('labels').value; renderLabels(); };
+$('colorMode').onchange=()=>{updateGroups();refresh();};
+$('groupFilter').onchange=()=>{refresh();fit();};
+$('neighborhood').onchange=()=>{refresh();fit();};
+$('clearSelection').onclick=deselect;
+$('search').oninput=()=>{
+  const query=$('search').value.trim().toLocaleLowerCase(); $('searchResults').replaceChildren();
+  if(!query) return;
+  const found=[...nodes.values()].filter(node=>node.label.toLocaleLowerCase().includes(query));
+  for(const node of found.slice(0,8)) button(node.label,()=>{selectNode(node.id,true);$('searchResults').replaceChildren();},$('searchResults'));
+  if(!found.length) $('searchResults').textContent='No matching names found.';
+};
+$('reset').onclick=()=>{
+  for(const [id,position] of initialPositions) Object.assign(nodes.get(id),position);
+  $('search').value=''; $('searchResults').replaceChildren(); $('colorMode').value='community';
+  $('labels').value=5; $('labelValue').value=5; updateGroups(); deselect(); fit();
+};
+function download(blob,name) {
+  const url=URL.createObjectURL(blob),link=document.createElement('a'); link.href=url; link.download=name; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+$('export').onclick=()=>{
+  const copy=svg.cloneNode(true); copy.setAttribute('xmlns',NS);
+  copy.setAttribute('width',stage.clientWidth); copy.setAttribute('height',stage.clientHeight);
+  copy.setAttribute('viewBox',`0 0 ${stage.clientWidth} ${stage.clientHeight}`);
+  copy.removeAttribute('tabindex'); copy.classList.remove('dragging');
+  const background=element('rect',{width:'100%',height:'100%',fill:'#fff'}); copy.insertBefore(background,copy.firstChild);
+  const style=element('style',{},copy);
+  style.textContent='.edge{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}.node-dot{vector-effect:non-scaling-stroke}.label{font-family:system-ui,sans-serif;font-weight:650;fill:#15252c;stroke:#fff;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:middle}';
+  copy.querySelectorAll('.hit,title').forEach(item=>item.remove());
+  download(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}),'network_911.svg');
+};
+new ResizeObserver(()=>{if(initialized) fit();}).observe(stage);
+updateGroups(); refresh(); fit(); initialized=true;
+</script>
+</body>
+</html>

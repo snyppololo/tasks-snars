@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Star Wars · A New Hope</title>
+  <style>
+    :root { color-scheme: light; --ink:#192e32; --muted:#657678; --line:#dce5e2; --accent:#17644f; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#fff; font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    button,input,select { font:inherit; }
+    button,select { cursor:pointer; }
+    button { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:7px; padding:7px 10px; }
+    button:hover { border-color:var(--accent); background:#f0f7f3; }
+    button:disabled { cursor:default; opacity:.45; }
+    :focus-visible { outline:3px solid #4faaa1; outline-offset:2px; }
+    header { height:83px; padding:16px 26px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:20px; }
+    .eyebrow { font-size:10px; font-weight:750; letter-spacing:1.8px; color:var(--accent); text-transform:uppercase; }
+    h1 { font-size:23px; font-weight:650; letter-spacing:-.7px; margin:2px 0 0; }
+    h2 { font-size:13px; margin:0 0 9px; }
+    h3 { font-size:19px; line-height:1.2; margin:0 0 12px; }
+    p { margin:7px 0; }
+    .muted { color:var(--muted); font-size:12px; }
+    .badge { border:1px solid var(--line); border-radius:20px; padding:6px 11px; font-size:12px; white-space:nowrap; }
+    main { height:calc(100dvh - 83px); display:grid; grid-template-columns:290px minmax(0,1fr); }
+    aside { overflow:auto; border-right:1px solid var(--line); background:#fbfcfb; }
+    section { padding:17px 20px; border-bottom:1px solid var(--line); }
+    label { display:block; font-size:12px; font-weight:600; margin:13px 0 5px; }
+    label:first-child { margin-top:0; }
+    input[type=search],select { width:100%; min-height:35px; padding:7px 9px; border:1px solid #cfdad6; border-radius:6px; background:#fff; color:var(--ink); }
+    input[type=range] { width:100%; accent-color:var(--accent); }
+    output { float:right; font-variant-numeric:tabular-nums; }
+    .list { display:grid; gap:3px; margin-top:7px; }
+    .list button { text-align:left; border-color:transparent; padding:5px 7px; font-size:12px; }
+    .list button:hover { border-color:var(--line); }
+    .list .number { float:right; color:var(--muted); margin-left:6px; font-variant-numeric:tabular-nums; }
+    .legend { display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; }
+    .legend button { padding:3px 7px; font-size:11px; display:flex; gap:5px; align-items:center; }
+    .legend button[aria-pressed=true] { border-color:var(--accent); background:#e9f3ed; }
+    .dot { width:7px; height:7px; border-radius:50%; display:inline-block; flex-shrink:0; }
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:12px 6px; }
+    .stat strong { display:block; font-size:21px; font-weight:600; font-variant-numeric:tabular-nums; }
+    .stat span { font-size:11px; color:var(--muted); }
+    .row { display:flex; gap:7px; align-items:center; }
+    .row>* { flex:1; }
+    .primary { background:var(--accent); color:white; border-color:var(--accent); }
+    .primary:hover { background:#104e3e; color:white; }
+    .close { float:right; padding:0 5px; font-size:20px; line-height:1.2; margin:-4px -6px 4px 6px; }
+    #detailHint { padding:13px; border:1px dashed #c4d4cd; border-radius:7px; }
+    #stage { position:relative; overflow:hidden; min-height:380px; background:#fff; }
+    #network { width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+    #network.dragging { cursor:grabbing; }
+    .edge { fill:none; stroke-linecap:round; vector-effect:non-scaling-stroke; pointer-events:none; }
+    .node { cursor:pointer; outline:none; }
+    .node:focus .node-dot { stroke:#172a2e; stroke-width:1.5; }
+    .hit { fill:transparent; }
+    .node-dot { vector-effect:non-scaling-stroke; }
+    .label { font-family:system-ui,sans-serif; font-weight:650; fill:#15252c; stroke:white; paint-order:stroke; stroke-linejoin:round; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
+    .tools { position:absolute; top:18px; right:20px; display:flex; gap:5px; background:#fff; padding:4px; border:1px solid var(--line); border-radius:9px; box-shadow:0 2px 12px #153e3210; }
+    .tools button { border:0; min-width:32px; font-size:17px; padding:4px 9px; }
+    .tools .fit { font-size:12px; }
+    .canvas-note { position:absolute; top:21px; left:22px; pointer-events:none; max-width:calc(100% - 225px); }
+    .canvas-note strong { display:block; font-size:12px; font-weight:600; }
+    .canvas-note span { font-size:11px; color:var(--muted); }
+    .status { position:absolute; bottom:0; left:0; right:0; padding:10px 20px; border-top:1px solid #eaf0ed; background:#fffffff2; display:flex; gap:12px; justify-content:space-between; pointer-events:none; font-size:11px; color:var(--muted); }
+    #tooltip { position:absolute; z-index:3; background:#17352e; color:#fff; padding:7px 10px; border-radius:6px; font-size:12px; pointer-events:none; max-width:250px; box-shadow:0 3px 15px #0002; }
+    details { font-size:12px; color:var(--muted); }
+    summary { cursor:pointer; color:var(--ink); font-weight:600; }
+    a { color:var(--accent); text-underline-offset:2px; }
+    [hidden] { display:none !important; }
+    @media(max-width:760px) {
+      header { padding:12px 16px; height:auto; min-height:83px; }
+      h1 { font-size:20px; } .badge { display:none; }
+      main { height:auto; display:flex; flex-direction:column-reverse; }
+      #stage { height:65dvh; min-height:420px; } aside { border-right:0; }
+      .canvas-note { left:12px; } .canvas-note span { display:none; }
+      .tools { right:12px; } .status { padding:8px 12px; }
+      #gestureHint { display:none; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div><div class="eyebrow">SNARS / Week 02 / Network explorer</div><h1>Star Wars · A New Hope</h1></div>
+  <span class="badge">Episode IV · undirected weighted graph</span>
+</header>
+<main>
+  <aside aria-label="Network controls">
+    <section>
+      <label for="search">Find a character</label>
+      <input id="search" type="search" placeholder="Name, e.g. Luke or Leia" autocomplete="off">
+      <div id="searchResults" class="list" aria-live="polite"></div>
+      <label for="labels">Name labels: min. degree <output id="labelValue">2</output></label>
+      <input id="labels" type="range" min="0" max="22" value="2">
+      <p class="muted">Larger names indicate more connections. Zoom in to make room for more names.</p>
+      <label for="minWeight">Minimum shared scenes <output id="weightValue">1</output></label>
+      <input id="minWeight" type="range" min="1" max="26" value="1">
+      <p class="muted">Thicker edges mean more shared scenes. Raising the threshold hides weaker connections.</p>
+      <label for="colorMode">Node and edge colors</label>
+      <select id="colorMode"><option value="community">Detected communities</option></select>
+      <label for="groupFilter">Show</label>
+      <select id="groupFilter"></select>
+      <div id="legend" class="legend" aria-label="Color legend"></div>
+    </section>
+    <section id="selectionSection">
+      <div id="detailHint" class="muted">Select a node to view its details and explore its connections.</div>
+      <div id="detail" hidden>
+        <button id="clearSelection" class="close" aria-label="Clear selection">×</button>
+        <div class="eyebrow" style="margin-bottom:6px">Selected character</div>
+        <h3 id="personName"></h3>
+        <div id="personStats" class="stats"></div>
+        <p id="personGroup" class="muted"></p>
+        <label for="neighborhood">Explore connections</label>
+        <select id="neighborhood"><option value="all">Full network · highlight neighbors</option><option value="1">Direct neighbors only</option><option value="2">Up to two steps away</option></select>
+          <details style="margin-top:13px"><summary id="neighborsTitle">Direct connections</summary><div id="neighbors" class="list"></div></details>
+      </div>
+    </section>
+    <section>
+      <h2>The full network</h2>
+      <div class="stats" id="globalStats"></div>
+      <details style="margin-top:12px"><summary>More metrics</summary><div id="moreStats"></div></details>
+    </section>
+    <section>
+      <h2>Most connected</h2>
+      <div id="ranking" class="list"></div>
+      <p class="muted">Degree, strength and unweighted betweenness describe the full network. Filters only change the view.</p>
+    </section>
+    <section>
+      <div class="row"><button id="reset">Reset network</button><button id="export">Export SVG</button></div>
+      <details style="margin-top:15px"><summary>Data and methods</summary>
+        <p>Star Wars Episode IV: A New Hope. Nodes are characters; an edge weight counts scenes shared by a pair. This is not necessarily a direct conversation.</p>
+        <p>CSV version distributed by Pablo Barberá, based on Evelina Gabasova’s Star Wars social network (2016). R2-D2 and Chewbacca are included through scene mentions in the original all-character network.</p>
+        <p>Node and label sizes reflect degree; edge width reflects shared-scene count. Strength is the sum of a character’s edge weights, not the number of distinct scenes.</p>
+        <p>Community detection and spring layout use the weights as relationship strengths. Betweenness and clustering are unweighted.</p>
+        <p>All characters in the nodes CSV are retained, including isolated ones. Community colors are algorithmic, not canon factions.</p>
+        <p><a href="https://github.com/pablobarbera/data-science-workshop/tree/master/sna/data" target="_blank" rel="noopener">CSV source</a> · <a href="https://github.com/evelinag/star-wars-network-data" target="_blank" rel="noopener">Original data and methodology</a> · <a href="https://doi.org/10.5281/zenodo.1411479" target="_blank" rel="noopener">Dataset citation</a></p>
+      </details>
+    </section>
+  </aside>
+  <div id="stage">
+    <svg id="network" role="img" aria-label="Interactive network: use the controls to zoom and search to select characters" tabindex="0">
+      <defs id="gradients"></defs><g id="viewport"><g id="edges"></g><g id="nodes"></g><g id="nodeLabels"></g></g>
+    </svg>
+    <div class="canvas-note"><strong id="colorCaption">Detected communities</strong><span>Weighted communities · size by degree</span></div>
+    <div class="tools" aria-label="Zoom"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="fit" class="fit">Fit</button></div>
+    <div id="tooltip" hidden></div>
+    <div class="status"><span id="visibleStats" aria-live="polite"></span><span id="gestureHint">Scroll: zoom · drag: pan · click: details</span><span id="zoomStatus"></span></div>
+  </div>
+</main>
+<script id="graph-data" type="application/json">{"nodes": [{"id": 0, "label": "R2-D2", "degree": 7, "strength": 50, "community": 2, "betweenness": 0.011904761904761906, "x": -0.6269923971547605, "y": 0.1394409590323172}, {"id": 1, "label": "CHEWBACCA", "degree": 8, "strength": 63, "community": 0, "betweenness": 0.0354875283446712, "x": 54.76112757084071, "y": -31.508019730112167}, {"id": 2, "label": "C-3PO", "degree": 10, "strength": 64, "community": 2, "betweenness": 0.05759637188208616, "x": -66.03298889079743, "y": -11.459569963338602}, {"id": 3, "label": "LUKE", "degree": 15, "strength": 129, "community": 0, "betweenness": 0.2972789115646258, "x": -31.099223588987737, "y": 39.61464618228471}, {"id": 4, "label": "DARTH VADER", "degree": 5, "strength": 11, "community": 3, "betweenness": 0.011904761904761906, "x": 294.3901195941002, "y": -176.61221340914742}, {"id": 5, "label": "CAMIE", "degree": 2, "strength": 4, "community": 1, "betweenness": 0.0, "x": -278.4830650890327, "y": 209.4721446110075}, {"id": 6, "label": "BIGGS", "degree": 7, "strength": 14, "community": 1, "betweenness": 0.03214285714285714, "x": -99.10607983584833, "y": 195.38889195652246}, {"id": 7, "label": "LEIA", "degree": 12, "strength": 59, "community": 0, "betweenness": 0.21712018140589567, "x": 48.807950755381775, "y": -74.09415474809839}, {"id": 8, "label": "BERU", "degree": 4, "strength": 9, "community": 2, "betweenness": 0.0054421768707483, "x": -195.90955402461736, "y": -103.88050048138594}, {"id": 9, "label": "OWEN", "degree": 3, "strength": 8, "community": 2, "betweenness": 0.0, "x": -259.15286785782956, "y": -15.957464285365543}, {"id": 10, "label": "OBI-WAN", "degree": 7, "strength": 49, "community": 0, "betweenness": 0.014852607709750566, "x": 55.50012831568834, "y": 17.2107301888811}, {"id": 11, "label": "MOTTI", "degree": 3, "strength": 4, "community": 3, "betweenness": 0.0, "x": 336.6940520119643, "y": -356.2562118364238}, {"id": 12, "label": "TARKIN", "degree": 3, "strength": 10, "community": 3, "betweenness": 0.0, "x": 384.732671562043, "y": -237.21403124763776}, {"id": 13, "label": "HAN", "degree": 8, "strength": 80, "community": 0, "betweenness": 0.1761904761904762, "x": -20.977891965518506, "y": -78.92967436380152}, {"id": 14, "label": "GREEDO", "degree": 1, "strength": 1, "community": 0, "betweenness": 0.0, "x": -293.17983613639797, "y": -410.12357737378244}, {"id": 15, "label": "JABBA", "degree": 1, "strength": 1, "community": 0, "betweenness": 0.0, "x": -48.038510289346625, "y": -500.0}, {"id": 16, "label": "DODONNA", "degree": 5, "strength": 5, "community": 1, "betweenness": 0.011111111111111112, "x": 192.6776436149748, "y": 202.28521244325918}, {"id": 17, "label": "GOLD LEADER", "degree": 5, "strength": 5, "community": 1, "betweenness": 0.0031746031746031746, "x": 111.15775828117425, "y": 370.7664217440716}, {"id": 18, "label": "WEDGE", "degree": 5, "strength": 9, "community": 1, "betweenness": 0.0031746031746031746, "x": 16.87070815776748, "y": 313.40837006036037}, {"id": 19, "label": "RED LEADER", "degree": 7, "strength": 13, "community": 1, "betweenness": 0.03214285714285715, "x": -20.40746684978198, "y": 225.01283899207831}, {"id": 20, "label": "RED TEN", "degree": 2, "strength": 2, "community": 1, "betweenness": 0.0, "x": -182.57768293862088, "y": 422.73672030159605}, {"id": 21, "label": "GOLD FIVE", "degree": 0, "strength": 0, "community": 4, "betweenness": 0.0, "x": 800.0, "y": 0.0}], "edges": [{"source": 0, "target": 2, "weight": 17}, {"source": 0, "target": 3, "weight": 13}, {"source": 0, "target": 10, "weight": 6}, {"source": 0, "target": 7, "weight": 5}, {"source": 0, "target": 13, "weight": 5}, {"source": 0, "target": 1, "weight": 3}, {"source": 0, "target": 16, "weight": 1}, {"source": 1, "target": 10, "weight": 7}, {"source": 1, "target": 2, "weight": 5}, {"source": 1, "target": 3, "weight": 16}, {"source": 1, "target": 13, "weight": 19}, {"source": 1, "target": 7, "weight": 11}, {"source": 1, "target": 4, "weight": 1}, {"source": 1, "target": 16, "weight": 1}, {"source": 2, "target": 8, "weight": 2}, {"source": 2, "target": 3, "weight": 18}, {"source": 2, "target": 9, "weight": 2}, {"source": 2, "target": 7, "weight": 6}, {"source": 2, "target": 10, "weight": 6}, {"source": 2, "target": 13, "weight": 6}, {"source": 2, "target": 6, "weight": 1}, {"source": 2, "target": 19, "weight": 1}, {"source": 3, "target": 5, "weight": 2}, {"source": 3, "target": 6, "weight": 4}, {"source": 3, "target": 8, "weight": 3}, {"source": 3, "target": 9, "weight": 3}, {"source": 3, "target": 7, "weight": 17}, {"source": 3, "target": 10, "weight": 19}, {"source": 3, "target": 13, "weight": 26}, {"source": 3, "target": 16, "weight": 1}, {"source": 3, "target": 17, "weight": 1}, {"source": 3, "target": 18, "weight": 2}, {"source": 3, "target": 19, "weight": 3}, {"source": 3, "target": 20, "weight": 1}, {"source": 4, "target": 7, "weight": 1}, {"source": 4, "target": 11, "weight": 1}, {"source": 4, "target": 12, "weight": 7}, {"source": 4, "target": 10, "weight": 1}, {"source": 5, "target": 6, "weight": 2}, {"source": 6, "target": 7, "weight": 1}, {"source": 6, "target": 19, "weight": 3}, {"source": 6, "target": 18, "weight": 2}, {"source": 6, "target": 17, "weight": 1}, {"source": 7, "target": 8, "weight": 1}, {"source": 7, "target": 10, "weight": 1}, {"source": 7, "target": 11, "weight": 1}, {"source": 7, "target": 12, "weight": 1}, {"source": 7, "target": 13, "weight": 13}, {"source": 7, "target": 19, "weight": 1}, {"source": 8, "target": 9, "weight": 3}, {"source": 10, "target": 13, "weight": 9}, {"source": 11, "target": 12, "weight": 2}, {"source": 13, "target": 14, "weight": 1}, {"source": 13, "target": 15, "weight": 1}, {"source": 16, "target": 17, "weight": 1}, {"source": 16, "target": 18, "weight": 1}, {"source": 17, "target": 18, "weight": 1}, {"source": 17, "target": 19, "weight": 1}, {"source": 18, "target": 19, "weight": 3}, {"source": 19, "target": 20, "weight": 1}], "meta": {"nodes": 22, "edges": 60, "communities": 5, "components": 2, "density": 0.2597402597402597, "clustering": 0.6311491538764266, "averagePath": null, "diameter": null}}</script>
+<script>
+'use strict';
+const graph = JSON.parse(document.getElementById('graph-data').textContent);
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const palette = ['#df4289','#119dcc','#ad5adc','#ed9c22','#36a75c','#e66d4f','#526ce0','#39b7aa'];
+const nodes = new Map(graph.nodes.map(node => [node.id, {...node}]));
+const adjacency = new Map(graph.nodes.map(node => [node.id, new Set()]));
+graph.edges.forEach(edge => { adjacency.get(edge.source).add(edge.target); adjacency.get(edge.target).add(edge.source); });
+const maxDegree = Math.max(1, ...graph.nodes.map(node => node.degree));
+const maxWeight = Math.max(1, ...graph.edges.map(edge => edge.weight));
+$('minWeight').max=maxWeight;
+const fullAdjacency = new Map([...adjacency].map(([id,neighbors])=>[id,new Set(neighbors)]));
+const svg = $('network');
+const stage = $('stage');
+const state = {selected:null, scale:1, tx:0, ty:0, visible:new Set(), edges:[]};
+const nodeElements = new Map(), labelElements = new Map(), edgeElements = [];
+const initialPositions = new Map(graph.nodes.map(node => [node.id, {x:node.x, y:node.y}]));
+const measure = document.createElement('canvas').getContext('2d');
+let initialized = false;
+
+function element(name, attributes, parent) {
+  const item = document.createElementNS(NS, name);
+  for (const [key, value] of Object.entries(attributes)) item.setAttribute(key, value);
+  if (parent) parent.appendChild(item);
+  return item;
+}
+function button(text, action, parent) {
+  const item = document.createElement('button');
+  item.textContent = text; item.addEventListener('click', action); parent.appendChild(item);
+  return item;
+}
+function stat(parent, value, label, title='') {
+  const item = document.createElement('div'); item.className='stat'; item.title=title;
+  const number=document.createElement('strong'), caption=document.createElement('span');
+  number.textContent=value; caption.textContent=label; item.append(number,caption); parent.appendChild(item);
+}
+function format(value, digits=2) { return value.toLocaleString('en-US', {maximumFractionDigits:digits}); }
+function key(node) { return String(node[$('colorMode').value]); }
+function groupName(value) { return $('colorMode').value === 'community' ? `Community ${Number(value)+1}` : `Group ${value}`; }
+function color(node) { return palette[Number(key(node)) % palette.length]; }
+function radius(node) { return 1.2 + 4.7 * Math.pow(node.degree/maxDegree, 1.55); }
+function localPoint(event) { const box=svg.getBoundingClientRect(); return {x:event.clientX-box.left,y:event.clientY-box.top}; }
+
+for (const [index, edge] of graph.edges.entries()) {
+  const gradient=element('linearGradient',{id:`edge-gradient-${index}`,gradientUnits:'userSpaceOnUse'},$('gradients'));
+  const start=element('stop',{offset:'0%'},gradient), end=element('stop',{offset:'100%'},gradient);
+  const path=element('path',{class:'edge',stroke:`url(#edge-gradient-${index})`},$('edges'));
+  edgeElements.push({edge,path,gradient,start,end});
+}
+for (const node of nodes.values()) {
+  const group=element('g',{class:'node','data-id':node.id,tabindex:0,role:'button','aria-label':`${node.label}, ${node.degree} connections`},$('nodes'));
+  element('circle',{class:'hit',r:10},group);
+  element('circle',{class:'node-dot',r:radius(node)},group);
+  const title=element('title',{},group); title.textContent=`${node.label} · degree ${node.degree}`;
+  const label=element('text',{class:'label'},$('nodeLabels')); label.textContent=node.label;
+  nodeElements.set(node.id,group); labelElements.set(node.id,label);
+  group.addEventListener('keydown',event => { if(event.key==='Enter'||event.key===' ') { event.preventDefault(); selectNode(node.id); } });
+  group.addEventListener('pointerenter',event => {
+    if(drag) return;
+    const point=localPoint(event);
+    $('tooltip').textContent=`${node.label} · ${node.degree} connections`;
+    $('tooltip').hidden=false;
+    $('tooltip').style.left=`${Math.max(8,Math.min(point.x+14,stage.clientWidth-260))}px`;
+    $('tooltip').style.top=`${Math.max(8,Math.min(point.y+14,stage.clientHeight-50))}px`;
+  });
+  group.addEventListener('pointerleave',() => { $('tooltip').hidden=true; });
+}
+
+stat($('globalStats'),graph.meta.nodes,'characters');
+stat($('globalStats'),graph.meta.edges,'character pairs');
+stat($('globalStats'),format(graph.meta.density*100,1)+'%','density','Fraction of all possible edges that are present');
+stat($('globalStats'),graph.meta.communities,'detected communities');
+$('moreStats').textContent=`Connected components: ${graph.meta.components}. Unweighted clustering: ${format(graph.meta.clustering,3)}. Unweighted average path length: ${graph.meta.averagePath===null?'undefined':format(graph.meta.averagePath)}. Diameter: ${graph.meta.diameter??'undefined'}.`;
+$('labels').max=maxDegree;
+for(const node of [...nodes.values()].sort((a,b)=>b.degree-a.degree).slice(0,8)) {
+  const item=button(node.label,()=>selectNode(node.id,true),$('ranking'));
+  const number=document.createElement('span'); number.className='number'; number.textContent=node.degree; item.appendChild(number);
+}
+
+function updateGroups() {
+  $('groupFilter').replaceChildren(new Option('Full network','all'));
+  $('legend').replaceChildren();
+  const keys=[...new Set([...nodes.values()].map(key))].sort((a,b)=>Number(a)-Number(b));
+  for(const value of keys) {
+    const count=[...nodes.values()].filter(node=>key(node)===value).length;
+    $('groupFilter').add(new Option(`${groupName(value)} · ${count}`,value));
+    const item=button(`${groupName(value)} · ${count}`,()=>{
+      $('groupFilter').value=$('groupFilter').value===value?'all':value;  refresh(); fit();
+    },$('legend'));
+    item.dataset.group=value;
+    const dot=document.createElement('span'); dot.className='dot'; dot.style.background=palette[Number(value)%palette.length]; item.prepend(dot);
+  }
+  $('colorCaption').textContent=$('colorMode').selectedOptions[0].textContent;
+}
+function computeVisible() {
+  for (const neighbors of adjacency.values()) neighbors.clear();
+  for (const edge of graph.edges) if (edge.weight >= Number($('minWeight').value)) {
+    adjacency.get(edge.source).add(edge.target); adjacency.get(edge.target).add(edge.source);
+  }
+  let allowed=new Set(nodes.keys());
+  if(state.selected!==null && $('neighborhood').value!=='all') {
+    allowed=new Set([state.selected]); let frontier=[state.selected];
+    for(let step=0;step<Number($('neighborhood').value);step++) {
+      const next=[];
+      for(const id of frontier) for(const neighbor of adjacency.get(id)) if(!allowed.has(neighbor)) { allowed.add(neighbor); next.push(neighbor); }
+      frontier=next;
+    }
+  }
+  state.visible=new Set([...allowed].filter(id=>$('groupFilter').value==='all'||key(nodes.get(id))===$('groupFilter').value));
+  state.edges=graph.edges.filter(edge=>state.visible.has(edge.source)&&state.visible.has(edge.target)&&edge.weight>=Number($('minWeight').value));
+}
+function componentCount() {
+  const unseen=new Set(state.visible); let count=0;
+  while(unseen.size) {
+    count++; const queue=[unseen.values().next().value]; unseen.delete(queue[0]);
+    for(let i=0;i<queue.length;i++) for(const neighbor of adjacency.get(queue[i])) if(unseen.delete(neighbor)) queue.push(neighbor);
+  }
+  return count;
+}
+function geometry() {
+  for(const item of edgeElements) {
+    const a=nodes.get(item.edge.source), b=nodes.get(item.edge.target);
+    const dx=b.x-a.x,dy=b.y-a.y;
+    item.path.setAttribute('d',`M${a.x},${a.y} Q${(a.x+b.x)/2-dy*.13},${(a.y+b.y)/2+dx*.13} ${b.x},${b.y}`);
+    for(const [key,value] of Object.entries({x1:a.x,y1:a.y,x2:b.x,y2:b.y})) item.gradient.setAttribute(key,value);
+    item.start.setAttribute('stop-color',color(a)); item.end.setAttribute('stop-color',color(b));
+  }
+  for(const node of nodes.values()) {
+    const item=nodeElements.get(node.id); item.setAttribute('transform',`translate(${node.x} ${node.y})`);
+    item.querySelector('.node-dot').setAttribute('fill',color(node));
+  }
+}
+function refresh() {
+  computeVisible();
+  const hasSelected=state.selected!==null && state.visible.has(state.selected);
+  for(const {edge,path} of edgeElements) {
+    const visible=state.visible.has(edge.source)&&state.visible.has(edge.target)&&edge.weight>=Number($('minWeight').value);
+    path.style.display=visible?'':'none';
+    const touching=edge.source===state.selected||edge.target===state.selected;
+    const active=hasSelected ? touching : true;
+    path.setAttribute('opacity',active ? (hasSelected ? .9 : .65) : .07);
+    path.setAttribute('stroke-width',(.5+3.5*edge.weight/maxWeight)*(hasSelected&&touching?1.2:1));
+  }
+  for(const node of nodes.values()) {
+    const item=nodeElements.get(node.id), visible=state.visible.has(node.id);
+    item.style.display=visible?'':'none'; item.setAttribute('tabindex',visible?'0':'-1');
+    const active=!hasSelected||node.id===state.selected||adjacency.get(state.selected).has(node.id);
+    item.setAttribute('opacity',active?1:.23);
+    const dot=item.querySelector('.node-dot');
+    dot.setAttribute('stroke',node.id===state.selected?'#17352e':'#fff');
+    dot.setAttribute('stroke-width',node.id===state.selected?1.7:.45);
+  }
+  for(const item of $('legend').children) item.setAttribute('aria-pressed',item.dataset.group===$('groupFilter').value);
+  const count=componentCount();
+  $('visibleStats').textContent=`${state.visible.size}/${nodes.size} characters · ${state.edges.length}/${graph.edges.length} edges · ${count} ${count===1?'component':'components'}`;
+  geometry(); transform();
+}
+function renderLabels() {
+  const boxes=[]; const width=stage.clientWidth,height=stage.clientHeight;
+  const selectedVisible=state.visible.has(state.selected);
+  const ordered=[...nodes.values()].sort((a,b)=>Number(b.id===state.selected)-Number(a.id===state.selected)||b.degree-a.degree||a.id-b.id);
+  for(const node of ordered) {
+    const label=labelElements.get(node.id);
+    label.style.display='none';
+    const forced=node.id===state.selected;
+    if(!state.visible.has(node.id)||(!forced&&node.degree!==0&&node.degree<Number($('labels').value))) continue;
+    const sx=node.x*state.scale+state.tx,sy=node.y*state.scale+state.ty;
+    if(sx<0||sx>width||sy<65||sy>height-35) continue;
+    const size=11+15*Math.pow(node.degree/maxDegree,.85);
+    measure.font=`650 ${size}px system-ui`;
+    const w=measure.measureText(node.label).width+9, h=size+7;
+    let chosen=null;
+    for(const dy of [-radius(node)*state.scale-h/2-3,radius(node)*state.scale+h/2+3,-h*1.8,h*1.8]) {
+      const box={left:sx-w/2,right:sx+w/2,top:sy+dy-h/2,bottom:sy+dy+h/2};
+      const inside=box.left>=6&&box.right<=width-6&&box.top>=63&&box.bottom<=height-33;
+      const overlaps=boxes.some(other=>box.left<other.right&&box.right>other.left&&box.top<other.bottom&&box.bottom>other.top);
+      if(inside && !overlaps) { chosen={box,dy}; break; }
+    }
+    if(!chosen) continue;
+    boxes.push(chosen.box); label.style.display='';
+    label.setAttribute('x',node.x); label.setAttribute('y',node.y+chosen.dy/state.scale);
+    label.setAttribute('font-size',size/state.scale); label.setAttribute('stroke-width',3/state.scale);
+    const active=!selectedVisible||node.id===state.selected||adjacency.get(state.selected).has(node.id);
+    label.setAttribute('opacity',active?1:.25);
+  }
+}
+function transform() {
+  $('viewport').setAttribute('transform',`translate(${state.tx} ${state.ty}) scale(${state.scale})`);
+  for(const [id,item] of nodeElements) {
+    item.querySelector('.hit').setAttribute('r',Math.max(9/state.scale,6));
+    item.querySelector('.node-dot').setAttribute('r',Math.max(radius(nodes.get(id)),.8/state.scale)+(id===state.selected?1.3:0));
+  }
+  $('zoomStatus').textContent=`${Math.round(state.scale*100)}%`;
+  renderLabels();
+}
+function fit() {
+  const visible=[...state.visible].map(id=>nodes.get(id));
+  if(!visible.length) return;
+  const xs=visible.map(node=>node.x),ys=visible.map(node=>node.y);
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const width=stage.clientWidth,height=stage.clientHeight;
+  state.scale=Math.max(.1,Math.min(2.4,(width-140)/Math.max(160,maxX-minX),(height-175)/Math.max(160,maxY-minY)));
+  state.tx=width/2-(minX+maxX)/2*state.scale;
+  state.ty=(height+20)/2-(minY+maxY)/2*state.scale;
+  transform();
+}
+function zoom(factor,x=stage.clientWidth/2,y=stage.clientHeight/2) {
+  const next=Math.max(.08,Math.min(12,state.scale*factor)),ratio=next/state.scale;
+  state.tx=x-(x-state.tx)*ratio; state.ty=y-(y-state.ty)*ratio; state.scale=next; transform();
+}
+function selectNode(id,center=false) {
+  state.selected=id; 
+  // Search and ranking always reveal their result, including one hidden by a filter.
+  if(!state.visible.has(id)) { $('groupFilter').value='all'; $('neighborhood').value='all'; }
+  $('detail').hidden=false; $('detailHint').hidden=true;
+  const node=nodes.get(id);
+  $('personName').textContent=node.label; $('personStats').replaceChildren();
+  stat($('personStats'),node.degree,'connections (degree)');
+  stat($('personStats'),node.strength,'shared-scene sum (strength)','Sum of edge weights; a scene with several characters contributes to several pairs.');
+  stat($('personStats'),format(node.betweenness*100,1)+'%','unweighted betweenness','Fraction of shortest paths between other pairs that pass through this node, splitting credit when multiple shortest paths exist');
+  $('personGroup').textContent=`Weighted community ${node.community+1}`;
+  $('neighbors').replaceChildren();
+  for(const neighbor of [...fullAdjacency.get(id)].map(n=>nodes.get(n)).sort((a,b)=>b.degree-a.degree)) { const edge=graph.edges.find(e=>(e.source===id&&e.target===neighbor.id)||(e.target===id&&e.source===neighbor.id)); button(`${neighbor.label} · ${edge.weight} shared scenes`,()=>selectNode(neighbor.id,true),$('neighbors')); }
+  $('neighborsTitle').textContent=`Full-network connections (${node.degree})`;
+  refresh();
+  if(center) { state.tx=stage.clientWidth/2-node.x*state.scale; state.ty=stage.clientHeight/2-node.y*state.scale; transform(); }
+}
+function deselect() {
+  state.selected=null;  $('detail').hidden=true; $('detailHint').hidden=false; $('neighborhood').value='all'; refresh();
+}
+let drag=null;
+svg.addEventListener('pointerdown',event=>{
+  if(event.button!==0||drag) return;
+  const point=localPoint(event),target=event.target.closest('.node');
+  drag={pointer:event.pointerId,start:point,last:point,node:target?Number(target.dataset.id):null,moved:false};
+  svg.setPointerCapture(event.pointerId); svg.classList.add('dragging'); $('tooltip').hidden=true;
+});
+svg.addEventListener('pointermove',event=>{
+  if(!drag||event.pointerId!==drag.pointer) return;
+  const point=localPoint(event),dx=point.x-drag.last.x,dy=point.y-drag.last.y;
+  if(Math.hypot(point.x-drag.start.x,point.y-drag.start.y)>3) drag.moved=true;
+  if(drag.moved) {
+    if(drag.node!==null) { const node=nodes.get(drag.node); node.x+=dx/state.scale; node.y+=dy/state.scale; geometry(); }
+    else { state.tx+=dx; state.ty+=dy; }
+    transform();
+  }
+  drag.last=point;
+});
+function endDrag(event) {
+  if(!drag||drag.pointer!==event.pointerId) return;
+  const finished=drag; drag=null; svg.classList.remove('dragging');
+  if(svg.hasPointerCapture(event.pointerId)) svg.releasePointerCapture(event.pointerId);
+  if(event.type==='pointerup'&&!finished.moved) { if(finished.node!==null) selectNode(finished.node); else deselect(); }
+}
+svg.addEventListener('pointerup',endDrag); svg.addEventListener('pointercancel',endDrag);
+svg.addEventListener('lostpointercapture',()=>{drag=null;svg.classList.remove('dragging');});
+svg.addEventListener('wheel',event=>{event.preventDefault();const point=localPoint(event);zoom(Math.exp(-event.deltaY*.0015),point.x,point.y);},{passive:false});
+svg.addEventListener('keydown',event=>{
+  if(event.key==='Escape') deselect();
+  if(event.target!==svg) return;
+  if(event.key==='+'||event.key==='=') {event.preventDefault();zoom(1.25);}
+  if(event.key==='-') {event.preventDefault();zoom(.8);}
+  const moves={ArrowLeft:[35,0],ArrowRight:[-35,0],ArrowUp:[0,35],ArrowDown:[0,-35]};
+  if(moves[event.key]) {event.preventDefault();state.tx+=moves[event.key][0];state.ty+=moves[event.key][1];transform();}
+});
+$('zoomIn').onclick=()=>zoom(1.25); $('zoomOut').onclick=()=>zoom(.8); $('fit').onclick=fit;
+$('minWeight').oninput=()=>{ $('weightValue').value=$('minWeight').value;  refresh(); };
+$('labels').oninput=()=>{ $('labelValue').value=$('labels').value; renderLabels(); };
+$('colorMode').onchange=()=>{updateGroups();refresh();};
+$('groupFilter').onchange=()=>{refresh();fit();};
+$('neighborhood').onchange=()=>{refresh();fit();};
+$('clearSelection').onclick=deselect;
+$('search').oninput=()=>{
+  const query=$('search').value.trim().toLocaleLowerCase(); $('searchResults').replaceChildren();
+  if(!query) return;
+  const found=[...nodes.values()].filter(node=>node.label.toLocaleLowerCase().includes(query));
+  for(const node of found.slice(0,8)) button(node.label,()=>{selectNode(node.id,true);$('searchResults').replaceChildren();},$('searchResults'));
+  if(!found.length) $('searchResults').textContent='No matching names found.';
+};
+$('reset').onclick=()=>{
+  for(const [id,position] of initialPositions) Object.assign(nodes.get(id),position);
+  $('search').value=''; $('searchResults').replaceChildren(); $('colorMode').value='community';
+  $('labels').value=2; $('labelValue').value=2; $('minWeight').value=1; $('weightValue').value=1; updateGroups(); deselect(); fit();
+};
+function download(blob,name) {
+  const url=URL.createObjectURL(blob),link=document.createElement('a'); link.href=url; link.download=name; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+$('export').onclick=()=>{
+  const copy=svg.cloneNode(true); copy.setAttribute('xmlns',NS);
+  copy.setAttribute('width',stage.clientWidth); copy.setAttribute('height',stage.clientHeight);
+  copy.setAttribute('viewBox',`0 0 ${stage.clientWidth} ${stage.clientHeight}`);
+  copy.removeAttribute('tabindex'); copy.classList.remove('dragging');
+  const background=element('rect',{width:'100%',height:'100%',fill:'#fff'}); copy.insertBefore(background,copy.firstChild);
+  const style=element('style',{},copy);
+  style.textContent='.edge{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}.node-dot{vector-effect:non-scaling-stroke}.label{font-family:system-ui,sans-serif;font-weight:650;fill:#15252c;stroke:#fff;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:middle}';
+  copy.querySelectorAll('.hit,title').forEach(item=>item.remove());
+  download(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}),'starwars_episode_iv.svg');
+};
+new ResizeObserver(()=>{if(initialized) fit();}).observe(stage);
+updateGroups(); refresh(); fit(); initialized=true;
+</script>
+</body>
+</html>
