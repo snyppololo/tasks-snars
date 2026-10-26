@@ -1,0 +1,27 @@
+P3.0 - Exercise 1
+Samples: 100000; seed: 42
+Power law: alpha=3.5, xmin=1.0; support x >= xmin.
+Sigma intervals use theoretical parameters, not sample estimates.
+
+Standard normal
+Theoretical mean=0.000000, sigma=1.000000
+Sample mean=-0.004233, sample sigma=1.003708
+Within 1 sigma: 68.1740%
+Within 2 sigma: 95.3600%
+Within 3 sigma: 99.6990%
+
+Continuous power law
+Theoretical mean=1.666667, sigma=1.490712
+Sample mean=1.662867, sample sigma=1.410239
+Within 1 sigma: 94.4450%
+Within 2 sigma: 97.8330%
+Within 3 sigma: 98.9550%
+
+Main plot upper limit=6.138803; samples above limit=1045; full range shown in inset.
+
+Comparison
+The normal distribution is symmetric and concentrated around its mean.
+The power law is right-skewed, with many values near the minimum and a long tail of large values.
+The normal 68.3%, 95.4%, 99.7% rule does not apply universally to other distributions.
+For this power law, the mean is finite only for alpha > 2 and the variance only for alpha > 3.
+Intervals extending below xmin include no probability there. All reported proportions use the complete samples.
