@@ -9,10 +9,10 @@ from matplotlib.animation import FuncAnimation
 # Annealing simulation instead is an approximation technique that tries to test different "valleys" of the function
 # and it does so by accepting new configurations even when worse with a certain (decreasing) probability
 
-# Repulsion: potential C / d, which gives force C / d²
-# Spring: potential ½ k (d - L)², which gives force k (d - L)
+# Repulsion: potential C / d, which gives force C / d^2
+# Spring: potential 1/2 * k (d - L)^2, which gives force k (d - L)
 
-def energy(pos, edges, k=1.0, C=0.5, L=0):
+def energy(pos, edges, k=1.0, C=0.5, L=1):
     # This function computes the total current energy of the system, our objective is to reduce the energy overall
     # @params:
     # pos: array of pairs (x,y) containing nodes positions in the 2nd space [0,1) x [0,1)
@@ -31,17 +31,31 @@ def energy(pos, edges, k=1.0, C=0.5, L=0):
         E += 0.5 * k * (d - L) ** 2
     return E
 
-def anneal(pos, edges, iterations=20000, T0=1.0, T_end=1e-3, sigma0=0.3, snap_every=200):
+def node_energy(pos, i, adj, k=1.0, C=0.5, L=1):
+    d = np.linalg.norm(pos - pos[i], axis=1)
+    d[i] = np.inf                                  # skip self (C/inf = 0)
+    E = np.sum(C / (d + 1e-9))
+    for j in adj[i]:
+        E += 0.5 * k * (d[j] - L) ** 2
+    return E
+
+def anneal(pos, edges, iterations=20000, T0=1.0, T_end=1e-3, sigma0=0.3, snap_every=300):
     # Annealing algorithm works by accepting even when the energy grows (we aim at minimizing it)
     # with a certain percentage that depends on the temperature T. Temperature T decreases at each step.
     # Sigma0 is the minimum move size, used because sigma (actual move size) decreases at each step
     pos = pos.copy()
-    E = energy(pos, edges)
+    E = energy(pos, edges) #compute total energy ones at the start
     n = len(pos)
 
     snapshots = [pos.copy()]  # layouts over time
     snap_iters = [0]
     E_hist = [E]  # energy at every iteration
+
+    # build adj matrix before the loop
+    adj = [[] for _ in range(n)]
+    for a, b in edges:
+        adj[a].append(b);
+        adj[b].append(a)
 
     for it in range(iterations):
         frac = it / iterations
@@ -49,16 +63,17 @@ def anneal(pos, edges, iterations=20000, T0=1.0, T_end=1e-3, sigma0=0.3, snap_ev
         sigma = sigma0 * (1 - frac) + 0.01       # move size decreases too
 
         i = rng.integers(n)                      # pick a random node
+        E_old_i = node_energy(pos, i, adj)
         old = pos[i].copy()
         pos[i] += rng.normal(0, sigma, size=2)   # random proposal (from gaussian distr.)
 
-        E_new = energy(pos, edges)
-        dE = E_new - E
+        E_new_i = node_energy(pos, i, adj) # compute new energy of the node after movement
+        dE = E_new_i - E_old_i
         print(dE)
         if dE < 0 or rng.random() < np.exp(-dE / T): # if we reduced the energy or we accepted because of the exploration rule
-            E = E_new                            # accept
+            E = E + dE                          # accept
         else:
-            pos[i] = old                         # reject, undo
+            pos[i] = old                        # reject, undo
 
         E_hist.append(E)
         if (it + 1) % snap_every == 0:
@@ -125,9 +140,9 @@ if __name__ == "__main__":
              (0, 4), (2, 6)]  # collegamenti
 
     rng = np.random.default_rng(seed=42)
-    pos = rng.random((n, 2))  # array with random (x,y) positions for nodes in the range [0,1)
-
-    final, snapshots, snap_iters, E_hist = anneal(pos=pos, edges=edges)
+    pos = rng.random((n, 2)) * np.sqrt(n)  # array with random (x,y) positions for nodes in the range [0,1)*sqrt(n)
+    iters = 3500 * n - 800
+    final, snapshots, snap_iters, E_hist = anneal(pos=pos, edges=edges, iterations=iters)
 
     def show_energy():
         sleep(0.5)
