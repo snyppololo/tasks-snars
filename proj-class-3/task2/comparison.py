@@ -1,4 +1,4 @@
-"""P3.2: compare five NetworkX layouts on the same GoT season 1 network."""
+"""P3.2: compare four NetworkX layouts on the same GoT season 1 network."""
 import csv
 import json
 from pathlib import Path
@@ -34,9 +34,7 @@ def main():
              ('Spring','spring_layout',lambda:nx.spring_layout(graph,seed=SEED,iterations=ITERATIONS,weight=None),
               'Repulsion between nodes and attraction along edges. Often separates groups, but the result depends on initialization.'),
              ('Kamada–Kawai','kamada_kawai_layout',lambda:nx.kamada_kawai_layout(graph,weight=None),
-              'Optimizes a cost based on unweighted shortest path lengths. Tries to reflect graph distances in the drawing.'),
-             ('Spectral','spectral_layout',lambda:nx.spectral_layout(graph,weight=None),
-              'Uses eigenvectors of the graph Laplacian. Can reveal broad divisions, but may place many nodes close together.')]
+              'Optimizes a cost based on unweighted shortest path lengths. Tries to reflect graph distances in the drawing.')]
     layouts=[]
     for name,function,calculate,description in methods:
         print('Computing',function)
