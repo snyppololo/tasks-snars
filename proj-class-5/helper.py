@@ -76,18 +76,22 @@ def get_node_degrees(N, edges):
         degrees[v] += 1
     return degrees
 
-def plot_data_vs_bin_poisson(N, p):
-    edges = get_edges_er_gnp(N, p)
-    deg_distrib = get_degree_distribution(N, edges)
-
+def plot_data_vs_bin_poisson(N, p, sims=10):
     n = N - 1  # number of possible neighbors
     lam = p * n  # Poisson mean, = binomial mean
     k = np.arange(0, N)
 
-    P_full = [0] * N
-    for key, pk in deg_distrib.items():
-        P_full[key] = pk
+    P_avg = np.array([0.0]*N)
+    for i in range(sims):
+        edges = get_edges_er_gnp(N, p)
+        deg_distrib = get_degree_distribution(N, edges)
+        P_full = [0] * N
+        for key, pk in deg_distrib.items():
+            P_full[key] = pk
+        P_full_np = np.array(P_full)
+        P_avg += P_full_np
 
+    P_avg = P_avg / sims
     kmax = 10  # or choose it from the data, see below
 
     fig, ax = plt.subplots(figsize=(8, 5))
@@ -95,7 +99,7 @@ def plot_data_vs_bin_poisson(N, p):
     ax.set_xticks(np.arange(0, kmax + 1))
     ax.plot(k, binom.pmf(k, n, p), "o-", color="black", label=f"Binomial (n={n}, p={p})")
     ax.plot(k, poisson.pmf(k, lam), "o-", color="green", label=f"Poisson (λ={lam:.2f})")
-    ax.plot(k, P_full, "o-", color="blue", label=f"My data (N={N}, p={p})")
+    ax.plot(k, P_avg, "o-", color="blue", label=f"My data (N={N}, p={p})")
 
     ax.set_xlabel("k")
     ax.set_ylabel("P(k)")
@@ -103,3 +107,41 @@ def plot_data_vs_bin_poisson(N, p):
 
     ax.legend()
     plt.show()
+
+def compute_avg_clustering_coefficient(n, edges: List[Tuple[int, int]]):
+    adj = get_adj_matrix(n, edges)
+    degrees = get_node_degrees(n, edges)
+    clustering_coefficients = []
+    for node_idx in range(n):
+        node_deg = degrees[node_idx]
+        if node_deg > 1:
+            neighbours = get_neighbours(adj, node_idx)
+            edges_bw_neighbours = count_neighbours_links(neighbours, edges)
+            clustering_coefficients.append(2 * edges_bw_neighbours / (node_deg * (node_deg - 1)))
+        else:
+            clustering_coefficients.append(0)
+    tot_cluster_coeff = sum(clustering_coefficients)
+    avg_cluster_coeff = tot_cluster_coeff / n
+    return avg_cluster_coeff
+
+
+def merge_small_classes(observed, expected, min_expected=5):
+    # merges classes with small counts until #samples in the class becomes >= min_expected
+    observed = list(observed)
+    expected = list(expected)
+
+    #merge from the right
+    while len(expected) > 1 and expected[-1] < min_expected:
+        last_expected = expected.pop()
+        last_observed = observed.pop()
+        expected[-1] += last_expected
+        observed[-1] += last_observed
+
+    #merge from the left
+    while len(expected) > 1 and expected[0] < min_expected:
+        first_expected = expected.pop(0)
+        first_observed = observed.pop(0)
+        expected[0] += first_expected
+        observed[0] += first_observed
+
+    return np.array(observed), np.array(expected)
