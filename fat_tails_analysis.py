@@ -24,6 +24,24 @@ def get_log_binning(data, bins_per_decade):
     # For Regression: x = centers, y = counts
     return left_edges, centers, widths, counts, densities
 
+def get_log_binning_from_distr(degrees, freqs, b=2):
+    lo, hi = degrees.min(), degrees.max()
+    left_edges = [float(lo)]
+    while left_edges[-1] <= degrees.max():
+        left_edges.append(left_edges[-1] * b)
+
+    widths = [left_edges[i + 1] - left_edges[i] for i in range(len(left_edges) - 1)]
+    centers = [np.sqrt(left_edges[i] * left_edges[i + 1]) for i in range(len(left_edges) - 1)]
+    densities = [0.0] * (len(left_edges) - 1)
+
+    for k, prob in zip(degrees, freqs):
+        for i in range(len(left_edges) - 1):
+            if left_edges[i] <= k < left_edges[i + 1]:
+                densities[i] += prob / widths[i]
+                break
+    # For Regression: x = centers, y = densities
+    return np.array(left_edges), np.array(centers), np.array(widths), np.array(densities)
+
 
 def get_survival_function(data):
     sorted_data = np.sort(data)
