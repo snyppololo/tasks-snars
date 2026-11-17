@@ -58,7 +58,7 @@ def count_neighbours_links(neighbours, edges):
     count = 0
     for u in range(len(neighbours)-1):
         for v in range(u, len(neighbours)):
-            if (u,v) in edges:
+            if (neighbours[u], neighbours[v]) in edges:
                 count += 1
     return count
 
