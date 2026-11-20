@@ -67,7 +67,7 @@ def get_degree_distribution(N: int, edges: List[Tuple[int,int]]):
     degrees = get_node_degrees(N, edges)
     counts = Counter(degrees) # counts how many times each vertex degree occurs
     distrib = {k: c/N for k, c in counts.items()}
-    return distrib
+    return distrib, counts
 
 def get_node_degrees(N, edges):
     degrees = [0]*N

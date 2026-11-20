@@ -24,7 +24,7 @@ def get_log_binning(data, bins_per_decade):
     # For Regression: x = centers, y = counts
     return left_edges, centers, widths, counts, densities
 
-def get_log_binning_from_distr(degrees: np.ndarray, freqs: np.ndarray, b=2):
+def get_log_binning_from_distr(degrees: np.ndarray, freqs: np.ndarray, b: float=2.0):
     lo, hi = degrees.min(), degrees.max()
     left_edges = [float(lo)]
     while left_edges[-1] <= degrees.max():
