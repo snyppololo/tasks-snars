@@ -1,0 +1,325 @@
+route_id,agency_id,route_short_name,route_long_name,route_type,route_color,route_text_color
+1,0,1,Annopol – P+R Al. Krakowska,0,B60000,FFFFFF
+10,0,10,Os. Górczewska – Al. Lotników,0,B60000,FFFFFF
+102,0,102,Metro Stadion Narodowy – PKP Olszynka Grochowska,3,880077,FFFFFF
+103,0,103,Metro Młociny – Dw. Zachodni (Tunelowa),3,880077,FFFFFF
+104,0,104,Metro Bródno – Białołęka - Kanał,3,880077,FFFFFF
+105,0,105,Rondo Daszyńskiego – Os. Górczewska,3,880077,FFFFFF
+106,0,106,Mariensztat – Ostroroga,3,880077,FFFFFF
+107,0,107,Esperanto – Metro Wilanowska,3,880077,FFFFFF
+108,0,108,Pl. Trzech Krzyży – Stegny,3,880077,FFFFFF
+11,0,11,Cm. Wolski – Sielce,0,B60000,FFFFFF
+110,0,110,Cm. Północny - Brama Zach. – Metro Marymont,3,880077,FFFFFF
+111,0,111,Esperanto – Gocław,3,880077,FFFFFF
+112,0,112,Nowe Bemowo – CH Marki,3,880077,FFFFFF
+114,0,114,Młociny - UKSW – Bródno - Podgrodzie,3,880077,FFFFFF
+115,0,115,PKP Mokry Ług – Aleksandrów,3,880077,FFFFFF
+116,0,116,Chomiczówka – Wilanów,3,880077,FFFFFF
+117,0,117,Emilii Plater – Gocław,3,880077,FFFFFF
+118,0,118,Mariensztat – Spartańska,3,880077,FFFFFF
+119,0,119,Rakowiecka - Sanktuarium – Wiśniowa Góra,3,880077,FFFFFF
+120,0,120,Dw. Wschodni (Kijowska) – Olesin,3,880077,FFFFFF
+121,0,121,Chomiczówka – Metro Marymont,3,880077,FFFFFF
+122,0,122,Gwiaździsta – Os. Górczewska,3,880077,FFFFFF
+123,0,123,Dw. Wschodni (Lubelska) – Dw. Wschodni (Kijowska),3,880077,FFFFFF
+124,0,124,P+R Al. Krakowska – Paluch,3,880077,FFFFFF
+125,0,125,Międzylesie – Metro Stadion Narodowy,3,880077,FFFFFF
+126,0,126,Tarchomin – CH Targówek,3,880077,FFFFFF
+127,0,127,Metro Centrum Nauki Kopernik – Nowe Włochy,3,880077,FFFFFF
+128,0,128,Szczęśliwice – Pl. Piłsudskiego,3,880077,FFFFFF
+129,0,129,Koło – PKP Ursus,3,880077,FFFFFF
+13,0,13,Kawęczyńska - Bazylika – Cm. Wolski,0,B60000,FFFFFF
+130,0,130,EC Siekierki – Metro Wilanowska,3,880077,FFFFFF
+131,0,131,Wilanów – Dw. Centralny,3,880077,FFFFFF
+132,0,132,Metro Marymont – Os. Derby,3,880077,FFFFFF
+133,0,133,Choszczówka – Tarchomin,3,880077,FFFFFF
+134,0,134,Olesin – Metro Marymont,3,880077,FFFFFF
+135,0,135,PKP Olszynka Grochowska – Pl. Hallera,3,880077,FFFFFF
+136,0,136,Ostroroga – Natolin Płn.,3,880077,FFFFFF
+138,0,138,Utrata – Bokserska,3,880077,FFFFFF
+139,0,139,Ogród Botaniczny – Os. Kabaty,3,880077,FFFFFF
+14,0,14,Banacha – Miasteczko Wilanów,0,B60000,FFFFFF
+140,0,140,Marki Czarna Struga – Metro Trocka,3,880077,FFFFFF
+141,0,141,P+R Al. Krakowska – Witolin,3,880077,FFFFFF
+142,0,142,Aleksandrów – Wiatraczna,3,880077,FFFFFF
+143,0,143,Rembertów - Kolonia – Pomnik Lotnika,3,880077,FFFFFF
+145,0,145,Wiatraczna – Żerań FSO,3,880077,FFFFFF
+146,0,146,Dw. Wschodni (Lubelska) – Falenica,3,880077,FFFFFF
+147,0,147,Dw. Wschodni (Lubelska) – Stara Miłosna (Ułańska),3,880077,FFFFFF
+148,0,148,Lotnisko Chopina – Wiatraczna,3,880077,FFFFFF
+149,0,149,Groty – Metro Bemowo,3,880077,FFFFFF
+15,0,15,Marymont-Potok – P+R Al. Krakowska,0,B60000,FFFFFF
+150,0,150,Dziekanów Leśny – Metro Młociny,3,880077,FFFFFF
+151,0,151,Rechniewskiego – Metro Politechnika,3,880077,FFFFFF
+152,0,152,Os. Derby – Tarchomin,3,880077,FFFFFF
+153,0,153,Pastuszków – Rembertów - Kolonia,3,880077,FFFFFF
+154,0,154,Rondo Zesłańców Syberyjskich – P+R Al. Krakowska,3,880077,FFFFFF
+156,0,156,Dw. Wschodni (Kijowska) – Metro Młociny,3,880077,FFFFFF
+157,0,157,Szczęśliwice – Gwiaździsta,3,880077,FFFFFF
+158,0,158,CH Reduta – Witolin,3,880077,FFFFFF
+159,0,159,Małe Siekierki – CH Blue City,3,880077,FFFFFF
+16,0,16,Piaski – Miasteczko Wilanów,0,B60000,FFFFFF
+160,0,160,Grodzisk – Dw. Centralny,3,880077,FFFFFF
+161,0,161,Olecka – PKP Radość (Izbicka),3,880077,FFFFFF
+162,0,162,Pl. Hallera – EC Siekierki,3,880077,FFFFFF
+163,0,163,Metro Wilanowska – Centrum Onkologii,3,880077,FFFFFF
+164,0,164,Kępa Zawadowska – Metro Wilanowska,3,880077,FFFFFF
+165,0,165,Wyczółki – Metro Wilanowska,3,880077,FFFFFF
+166,0,166,Os. Kabaty – Pl. Hallera,3,880077,FFFFFF
+167,0,167,Siekierki - Sanktuarium – Stare Bemowo,3,880077,FFFFFF
+168,0,168,Instytut Reumatologii – Witolin,3,880077,FFFFFF
+169,0,169,Dw. Wschodni (Kijowska) – Bródno - Podgrodzie,3,880077,FFFFFF
+17,0,17,Winnica – PKP Służewiec,0,B60000,FFFFFF
+170,0,170,PKP Zacisze-Wilno – Rondo Starzyńskiego,3,880077,FFFFFF
+171,0,171,Torwar – Chomiczówka,3,880077,FFFFFF
+172,0,172,CH Blue City – Sadyba,3,880077,FFFFFF
+173,0,173,Stara Miłosna (Graniczna) – Dw. Wschodni (Lubelska),3,880077,FFFFFF
+174,0,174,Rondo ONZ – Bokserska,3,880077,FFFFFF
+175,0,175,Lotnisko Chopina – Pl. Piłsudskiego,3,880077,FFFFFF
+176,0,176,Metro Bródno – Choszczówka,3,880077,FFFFFF
+177,0,177,Os. Górczewska – Ursus-Niedźwiadek,3,880077,FFFFFF
+178,0,178,Konwiktorska – Skorosze,3,880077,FFFFFF
+179,0,179,Os. Kabaty – Ursynów Płn.,3,880077,FFFFFF
+18,0,18,Żerań FSO – PKP Służewiec,0,B60000,FFFFFF
+180,0,180,Wilanów – Chomiczówka,3,880077,FFFFFF
+181,0,181,Cm. Północny - Brama Gł. – Pl. Wilsona,3,880077,FFFFFF
+182,0,182,Rondo Zesłańców Syberyjskich – Witolin,3,880077,FFFFFF
+183,0,183,Zielona – Wiatraczna,3,880077,FFFFFF
+184,0,184,Metro Młociny – Szczęśliwice,3,880077,FFFFFF
+185,0,185,Gwiaździsta – CH Ursynów,3,880077,FFFFFF
+186,0,186,Szczęśliwice – Nowodwory,3,880077,FFFFFF
+187,0,187,Ursus-Niedźwiadek – Stegny,3,880077,FFFFFF
+188,0,188,Lotnisko Chopina – PKP Gocławek,3,880077,FFFFFF
+189,0,189,Sadyba – Os. Górczewska,3,880077,FFFFFF
+19,0,19,Nowe Bemowo – Stegny,0,B60000,FFFFFF
+190,0,190,CH Marki – Znana,3,880077,FFFFFF
+191,0,191,Regulska – Pl. Narutowicza,3,880077,FFFFFF
+192,0,192,Ursynów Płd. – Krasnowola,3,880077,FFFFFF
+193,0,193,Ursynów Płn. – Bokserska,3,880077,FFFFFF
+194,0,194,PKP Gołąbki – Cm. Wolski,3,880077,FFFFFF
+197,0,197,Cm. Wolski – Gwiaździsta,3,880077,FFFFFF
+198,0,198,Stara Miłosna (Ułańska) – PKP Wesoła,3,880077,FFFFFF
+199,0,199,Bródno - Podgrodzie – Rembertów - Strzelnica,3,880077,FFFFFF
+2,0,2,Winnica – Metro Młociny,0,B60000,FFFFFF
+20,0,20,Żerań FSO – Boernerowo,0,B60000,FFFFFF
+201,0,201,Metro Księcia Janusza – Nowe Bemowo,3,880077,FFFFFF
+202,0,202,PKP Gocławek – Metro Stadion Narodowy,3,880077,FFFFFF
+203,0,203,Fort Wawrzyszew – Metro Młociny,3,880077,FFFFFF
+204,0,204,Metro Bródno – Grodzisk,3,880077,FFFFFF
+207,0,207,Regulska – Ursus - Ratusz,3,880077,FFFFFF
+208,0,208,Szczęśliwice – Szczęśliwice,3,880077,FFFFFF
+209,0,209,Dawidy – Ursynów Płd.,3,880077,FFFFFF
+210,0,210,Truskaw Skibińskiego – Metro Młociny,3,880077,FFFFFF
+211,0,211,Żerań FSO – Dąbrówka Wiślana,3,880077,FFFFFF
+212,0,212,CH Targówek – Pl. Hallera,3,880077,FFFFFF
+213,0,213,Błota – Gocław,3,880077,FFFFFF
+217,0,217,Natolin Płn. – Metro Wilanowska,3,880077,FFFFFF
+218,0,218,Wielicka – Metro Wilanowska,3,880077,FFFFFF
+219,0,219,Ośrodek Szkoleniowy – Gocław,3,880077,FFFFFF
+22,0,22,Piaski – Wiatraczna,0,B60000,FFFFFF
+220,0,220,P+R Al. Krakowska – Nowe Bemowo,3,880077,FFFFFF
+221,0,221,Pl. Niemena – Dw. Gdański (Rydygiera),3,880077,FFFFFF
+225,0,225,Gocław – PKP Mokry Ług,3,880077,FFFFFF
+226,0,226,Os. Zielona Dolina – Metro Bródno,3,880077,FFFFFF
+228,0,228,Wielicka – Ursus - Ratusz,3,880077,FFFFFF
+229,0,229,Ursynów Płd. – PKP Falenica,3,880077,FFFFFF
+23,0,23,Nowe Bemowo – Czynszowa,0,B60000,FFFFFF
+234,0,234,Żerań Wschodni – Augustów,3,880077,FFFFFF
+239,0,239,Kępa Okrzewska - Cmentarz – Os. Kabaty,3,880077,FFFFFF
+24,0,24,Nowe Bemowo – Gocławek,0,B60000,FFFFFF
+240,0,240,Metro Kondratowicza – Marki Pustelnik,3,880077,FFFFFF
+245,0,245,Ząbki Maczka – Bródno - Podgrodzie,3,880077,FFFFFF
+249,0,249,Koło – Jana Heweliusza,3,880077,FFFFFF
+25,0,25,Pl. Narutowicza – Annopol,0,B60000,FFFFFF
+250,0,250,Łomianki Kołłątaja – Metro Młociny,3,880077,FFFFFF
+251,0,251,Konstancin-Jeziorna Stocer – Metro Wilanowska,3,880077,FFFFFF
+256,0,256,Metro Kondratowicza – Zaułek - Szkoła,3,880077,FFFFFF
+26,0,26,Metro Młociny – Wiatraczna,0,B60000,FFFFFF
+262,0,262,Metro Trocka – Lewinów,3,880077,FFFFFF
+263,0,263,Oczyszczalnia „Południe” – Wilanów,3,880077,FFFFFF
+27,0,27,Metro Marymont – Cm. Wolski,0,B60000,FFFFFF
+28,0,28,Os. Górczewska – Dw. Wschodni (Kijowska),0,B60000,FFFFFF
+3,0,3,Annopol – Gocławek,0,B60000,FFFFFF
+303,0,303,Cm. Północny - Brama Gł. – Pl. Wilsona,3,880077,FFFFFF
+305,0,305,Strusia – PKP Międzylesie,3,880077,FFFFFF
+308,0,308,Wielicka – Os. Nowy Mokotów,3,880077,FFFFFF
+31,0,31,Metro Wilanowska – PKP Służewiec,0,B60000,FFFFFF
+311,0,311,Kamionek – Gocław,3,880077,FFFFFF
+314,0,314,Tarchomin – Olesin,3,880077,FFFFFF
+317,0,317,Wilanów – P+R Al. Krakowska,3,880077,FFFFFF
+319,0,319,Pileckiego – Międzylesie,3,880077,FFFFFF
+320,0,320,Groty – Fort Radiowo,3,880077,FFFFFF
+326,0,326,Metro Marymont – Metro Bródno,3,880077,FFFFFF
+33,0,33,Kielecka – Metro Młociny,0,B60000,FFFFFF
+331,0,331,Lotnisko Chopina – Metro Wilanowska,3,880077,FFFFFF
+332,0,332,Podwójna – Juranda ze Spychowa - Szkoła,3,880077,FFFFFF
+338,0,338,Utrata – Pl. Hallera,3,880077,FFFFFF
+340,0,340,Marki Pustelnik – Metro Trocka,3,880077,FFFFFF
+349,0,349,Metro Bemowo – Metro Bemowo,3,880077,FFFFFF
+356,0,356,Metro Trocka – PKP Zacisze-Wilno,3,880077,FFFFFF
+4,0,4,Żerań Wschodni – Al. Lotników,0,B60000,FFFFFF
+401,0,401,Ursynów Płd. – Ursus-Niedźwiadek,3,B60000,FFFFFF
+402,0,402,WKD Raków – Marysin,3,B60000,FFFFFF
+409,0,409,Cm. Północny - Brama Zach. – Bródno - Podgrodzie,3,B60000,FFFFFF
+411,0,411,Metro Politechnika – Stara Miłosna (Graniczna),3,B60000,FFFFFF
+414,0,414,Instalatorów – Bródno - Podgrodzie,3,B60000,FFFFFF
+500,0,500,Rondo „Radosława” – Bródno - Podgrodzie,3,B60000,FFFFFF
+502,0,502,Metro Politechnika – Stara Miłosna (Graniczna),3,B60000,FFFFFF
+503,0,503,Konwiktorska – Natolin Płn.,3,B60000,FFFFFF
+504,0,504,Os. Kabaty – Dw. Centralny,3,B60000,FFFFFF
+507,0,507,Gocław – Dw. Centralny,3,B60000,FFFFFF
+509,0,509,Winnica – Gocław,3,B60000,FFFFFF
+511,0,511,Metro Młociny – Dąbrówka Wiślana,3,B60000,FFFFFF
+512,0,512,Dw. Wschodni (Kijowska) – Gilarska,3,B60000,FFFFFF
+514,0,514,Wola Grzybowska – Metro Politechnika,3,B60000,FFFFFF
+516,0,516,Żerań FSO – Nowodwory,3,B60000,FFFFFF
+517,0,517,Pl. Trzech Krzyży – Ursus-Niedźwiadek,3,B60000,FFFFFF
+518,0,518,Bielańska – Nowodwory,3,B60000,FFFFFF
+519,0,519,Powsin - Park Kultury – Metro Wilanowska,3,B60000,FFFFFF
+520,0,520,Marysin – Dw. Centralny,3,B60000,FFFFFF
+521,0,521,Falenica – Wiatraczna,3,B60000,FFFFFF
+523,0,523,PKP Olszynka Grochowska – Stare Bemowo,3,B60000,FFFFFF
+525,0,525,Dw. Centralny – Międzylesie,3,B60000,FFFFFF
+527,0,527,Metro Kondratowicza – Grodzisk,3,B60000,FFFFFF
+6,0,6,Metro Młociny – Gocławek,0,B60000,FFFFFF
+7,0,7,Banacha – Kawęczyńska - Bazylika,0,B60000,FFFFFF
+702,0,702,Otwock Orla – Wiatraczna,3,006800,FFFFFF
+703,0,703,Kosów – P+R Al. Krakowska,3,006800,FFFFFF
+704,0,704,PKP Halinów – Wiatraczna,3,006800,FFFFFF
+705,0,705,Nowe Załubice Opolska – Metro Marymont,3,006800,FFFFFF
+706,0,706,Janki Pl. Szwedzki – P+R Al. Krakowska,3,006800,FFFFFF
+707,0,707,P+R Al. Krakowska – Piaseczno Targowisko,3,006800,FFFFFF
+709,0,709,PKP Piaseczno – Metro Wilanowska,3,006800,FFFFFF
+710,0,710,Piaseczno Targowisko – Metro Kabaty,3,006800,FFFFFF
+711,0,711,P+R Nadarzyn – P+R Al. Krakowska,3,006800,FFFFFF
+712,0,712,Metro Młociny – CH Babice Nowe,3,006800,FFFFFF
+713,0,713,Koprki – Cm. Wolski,3,006800,FFFFFF
+714,0,714,Koczargi Stare Klonowa – Metro Bemowo,3,006800,FFFFFF
+715,0,715,P+R Al. Krakowska – Ursynów Płn.,3,006800,FFFFFF
+716,0,716,Piastów Ogińskiego – Cm. Wolski,3,006800,FFFFFF
+717,0,717,Piastów Ogińskiego – Grzymały-Sokołowskiego,3,006800,FFFFFF
+719,0,719,Leszno – Metro Bemowo,3,006800,FFFFFF
+720,0,720,Rzakta – Wiatraczna,3,006800,FFFFFF
+721,0,721,Kosów – P+R Al. Krakowska,3,006800,FFFFFF
+722,0,722,Os. Radiówek – Wiatraczna,3,006800,FFFFFF
+723,0,723,PKP Legionowo Przystanek – Żerań FSO,3,006800,FFFFFF
+727,0,727,Antoninów Cm. Południowy - Brama Płd. – Metro Wilanowska,3,006800,FFFFFF
+728,0,728,Henryków-Urocze – P+R Al. Krakowska,3,006800,FFFFFF
+729,0,729,Wólka – Metro Bemowo,3,006800,FFFFFF
+730,0,730,Brzeziny – Wiatraczna,3,006800,FFFFFF
+731,0,731,Legionowo Os. Młodych – Żerań FSO,3,006800,FFFFFF
+733,0,733,Młochów – P+R Al. Krakowska,3,006800,FFFFFF
+735,0,735,Zegrze Płd. – Metro Marymont,3,006800,FFFFFF
+736,0,736,Legionowo Mickiewicza – Żerań FSO,3,006800,FFFFFF
+737,0,737,Antoninów Cm. Południowy - Brama Płd. – Ursynów Płn.,3,006800,FFFFFF
+738,0,738,P+R Radzymin – Metro Trocka,3,006800,FFFFFF
+739,0,739,Piaseczno Julianowska - Cmentarz – Metro Wilanowska,3,006800,FFFFFF
+742,0,742,Góra Kalwaria Rynek – Metro Kabaty,3,006800,FFFFFF
+743,0,743,Os. Górczewska – Wolica k. Płochocina,3,006800,FFFFFF
+750,0,750,Dębina – Metro Młociny,3,006800,FFFFFF
+755,0,755,Kazuń-Bielany Kazuń - Bielany (Kościół) – Metro Młociny,3,006800,FFFFFF
+76,0,76,Ratuszowa - Zoo – Miasteczko Wilanów,0,B60000,FFFFFF
+809,0,809,PKP Jeziorki – Ursynów Płd.,3,006800,FFFFFF
+815,0,815,Podolszyn – Ursynów Płd.,3,006800,FFFFFF
+817,0,817,Pruszków Os. Staszica - Pętla – Grzymały-Sokołowskiego,3,006800,FFFFFF
+9,0,9,Gocławek – P+R Al. Krakowska,0,B60000,FFFFFF
+900,0,900,Dąbrówka Wiślana – Dom Samotnej Matki,3,880077,FFFFFF
+E-1,0,E-1,Metro Stadion Narodowy – Gocław,3,B60000,FFFFFF
+E-2,0,E-2,Metro Ratusz Arsenał – Wilanów,3,B60000,FFFFFF
+L-1,0,L-1,PKP Piaseczno – Janki Pl. Szwedzki,3,000088,FFFFFF
+L-2,0,L-2,Piaseczno Zgoda – Złotokłos,3,000088,FFFFFF
+L-3,0,L-3,Jastrzębiec – PKP Piaseczno,3,000088,FFFFFF
+L-4,0,L-4,Mysiadło – Antoninów Cm. Południowy - Brama Płd.,3,000088,FFFFFF
+L-5,0,L-5,Piaseczno Zgoda – Antoninów Cm. Południowy - Brama Płd.,3,000088,FFFFFF
+L-7,0,L-7,Winnica – Nowy Dwór Mazowiecki Urząd Miasta,3,000088,FFFFFF
+L-8,0,L-8,PKP Legionowo – PKP Dąbkowizna,3,000088,FFFFFF
+L-9,0,L-9,PKP Legionowo – Wieliszew - Plaża,3,000088,FFFFFF
+L10,0,L10,PKP Legionowo – Komornica - Szkoła,3,000088,FFFFFF
+L11,0,L11,PKP Legionowo – Nowy Dwór Mazowiecki Urząd Miasta,3,000088,FFFFFF
+L12,0,L12,Piaseczno Zgoda – Henryków-Urocze,3,000088,FFFFFF
+L13,0,L13,Piaseczno Zgoda – PKP Zalesie Górne,3,000088,FFFFFF
+L14,0,L14,Gassy - Pętla – Bielawa - Pętla,3,000088,FFFFFF
+L15,0,L15,Bielawa - Pętla – Góra Kalwaria Rynek,3,000088,FFFFFF
+L16,0,L16,Kępa Okrzewska - Cmentarz – Czarnów,3,000088,FFFFFF
+L17,0,L17,Piaseczno Zgoda – Prażmów Urząd Gminy,3,000088,FFFFFF
+L18,0,L18,Piaseczno Zgoda – Prażmów Urząd Gminy,3,000088,FFFFFF
+L19,0,L19,Piaseczno Zgoda – Prażmów Urząd Gminy,3,000088,FFFFFF
+L21,0,L21,Konstancin-Jeziorna Mirkowska – Góra Kalwaria Rynek,3,000088,FFFFFF
+L23,0,L23,Piaseczno Zgoda – Konstancin-Jeziorna Pańska,3,000088,FFFFFF
+L24,0,L24,Piaseczno Zgoda – Konstancin-Jeziorna Kazimierzowska,3,000088,FFFFFF
+L25,0,L25,Piaseczno Zgoda – Góra Kalwaria Rynek,3,000088,FFFFFF
+L26,0,L26,Kobyłka Kordeckiego – Kobyłka Turów,3,000088,FFFFFF
+L27,0,L27,Zielonka 11 Listopada – Nadma Nowa,3,000088,FFFFFF
+L28,0,L28,Konstancin-Jeziorna Mirkowska – Wólka Kozodawska Cmentarz,3,000088,FFFFFF
+L31,0,L31,Nieporęt Pl. Wolności – Radzymin Głowackiego,3,000088,FFFFFF
+L32,0,L32,Piaseczno Zgoda – Grochowa,3,000088,FFFFFF
+L33,0,L33,PKP Jeziorki – Dąbrówka,3,000088,FFFFFF
+L34,0,L34,PKP Legionowo – Olszewnica Stara,3,000088,FFFFFF
+L35,0,L35,Wołomin Szpital Powiatowy – Stare Grabie,3,000088,FFFFFF
+L36,0,L36,Lipinki – Wołomin Szpital Powiatowy,3,000088,FFFFFF
+L37,0,L37,Wołomin Szpital Powiatowy – Kobyłka Kościół,3,000088,FFFFFF
+L38,0,L38,Wołomin Szpital Powiatowy – Majdan,3,000088,FFFFFF
+L39,0,L39,Piaseczno Szpital – Dąbrówka,3,000088,FFFFFF
+L40,0,L40,CH Marki – PKP Wołomin,3,000088,FFFFFF
+L41,0,L41,PKP Legionowo – Nowy Dwór Mazowiecki Urząd Miasta,3,000088,FFFFFF
+L43,0,L43,Józefosław Wilanowska – PKP Jeziorki,3,000088,FFFFFF
+L44,0,L44,CH Marki – PKP Wołomin,3,000088,FFFFFF
+L45,0,L45,CH Marki – PKP Dąbkowizna,3,000088,FFFFFF
+L46,0,L46,Zielonka 11 Listopada – Marki Fabryczna,3,000088,FFFFFF
+L49,0,L49,Winnica – Chotomów,3,000088,FFFFFF
+L52,0,L52,Piaseczno Zgoda – Grochowa,3,000088,FFFFFF
+L53,0,L53,Konstancin-Jeziorna Pańska – Piaseczno Zgoda,3,000088,FFFFFF
+L54,0,L54,Piaseczno Zgoda – Góra Kalwaria Rynek,3,000088,FFFFFF
+L55,0,L55,Piaseczno Gerbera – Konstancin-Jeziorna Mirkowska,3,000088,FFFFFF
+L85,0,L85,Konstancin-Jeziorna Klarysew – Konstancin-Jeziorna Osiedle Mirków,3,000088,FFFFFF
+M1,0,M1,Kabaty – Młociny,1,0000BB,FFFFFF
+M2,0,M2,Bemowo – Bródno,1,BB0000,FFFFFF
+MM,0,MM,,0,B60000,FFFFFF
+N01,0,N01,Nowodwory – Ursynów Płn.,3,000000,FFFFFF
+N02,0,N02,Metro Młociny – Marysin,3,000000,FFFFFF
+N03,0,N03,Winnica – Ursynów Płn.,3,000000,FFFFFF
+N11,0,N11,Os. Derby – Dw. Centralny,3,000000,FFFFFF
+N12,0,N12,Metro Trocka – Dw. Centralny,3,000000,FFFFFF
+N13,0,N13,Nowodwory – Dw. Centralny,3,000000,FFFFFF
+N14,0,N14,Olesin – Dw. Centralny,3,000000,FFFFFF
+N16,0,N16,PKP Zacisze-Wilno – Dw. Centralny,3,000000,FFFFFF
+N21,0,N21,Stara Miłosna (Ułańska) – Dw. Centralny,3,000000,FFFFFF
+N22,0,N22,Aleksandrów – Dw. Centralny,3,000000,FFFFFF
+N24,0,N24,Rembertów - Kolonia – Dw. Centralny,3,000000,FFFFFF
+N25,0,N25,Międzylesie – Dw. Centralny,3,000000,FFFFFF
+N31,0,N31,Sadyba – Dw. Centralny,3,000000,FFFFFF
+N32,0,N32,Lotnisko Chopina – Centrum,3,000000,FFFFFF
+N33,0,N33,Zajezdnia Woronicza – Dw. Centralny,3,000000,FFFFFF
+N34,0,N34,Os. Kabaty – Dw. Centralny,3,000000,FFFFFF
+N35,0,N35,Ursus-Niedźwiadek – Centrum,3,000000,FFFFFF
+N36,0,N36,Bokserska – Dw. Centralny,3,000000,FFFFFF
+N37,0,N37,Os. Kabaty – Dw. Centralny,3,000000,FFFFFF
+N38,0,N38,P+R Al. Krakowska – Centrum,3,000000,FFFFFF
+N41,0,N41,Młociny - UKSW – Dw. Centralny,3,000000,FFFFFF
+N42,0,N42,Os. Górczewska – Dw. Centralny,3,000000,FFFFFF
+N43,0,N43,Chomiczówka – Dw. Centralny,3,000000,FFFFFF
+N44,0,N44,Zajezdnia Żoliborz – Dw. Centralny,3,000000,FFFFFF
+N45,0,N45,Lazurowa – Dw. Centralny,3,000000,FFFFFF
+N46,0,N46,Metro Młociny – Dw. Centralny,3,000000,FFFFFF
+N50,0,N50,Andrutowa – Metro Wilanowska,3,000000,FFFFFF
+N56,0,N56,Dziekanów Leśny – Metro Młociny,3,000000,FFFFFF
+N58,0,N58,Truskaw Skibińskiego – Metro Młociny,3,000000,FFFFFF
+N61,0,N61,Radzymin Głowackiego – Dw. Centralny,3,000000,FFFFFF
+N62,0,N62,PKP Wołomin – Dw. Centralny,3,000000,FFFFFF
+N63,0,N63,Chotomów – Dw. Centralny,3,000000,FFFFFF
+N64,0,N64,Choszczówka – Dw. Centralny,3,000000,FFFFFF
+N71,0,N71,Wola Grzybowska – Dw. Centralny,3,000000,FFFFFF
+N72,0,N72,Karczew Stare Miasto – Dw. Centralny,3,000000,FFFFFF
+N81,0,N81,Sarmacka – Dw. Centralny,3,000000,FFFFFF
+N83,0,N83,PKP Piaseczno – Dw. Centralny,3,000000,FFFFFF
+N85,0,N85,Pruszków Os. Staszica - Pętla – Centrum,3,000000,FFFFFF
+N86,0,N86,Os. Kabaty – Dw. Centralny,3,000000,FFFFFF
+N88,0,N88,Janki Pl. Szwedzki – Centrum,3,000000,FFFFFF
+N91,0,N91,Cm. Północny - Brama Zach. – Dw. Centralny,3,000000,FFFFFF
+N95,0,N95,Os. Górczewska – Dw. Centralny,3,000000,FFFFFF
+S1,0,S1,Otwock – Pruszków,2,E84A4B,FFFFFF
+S2,0,S2,Warszawa Rembertów – Warszawa Lotnisko Chopina,2,2E8EC8,FFFFFF
+S3,0,S3,Legionowo – Warszawa Lotnisko Chopina,2,FFAC01,000000
+S4,0,S4,Piaseczno – Zegrze Południowe,2,2F7B20,FFFFFF
+S40,0,S40,Piaseczno – Radzymin,2,70AD46,FFFFFF
+ZS2,0,ZS2,Sulejówek Miłosna - Pomnik – PKP Rembertów (Strażacka),3,880077,FFFFFF

@@ -1,0 +1,4 @@
+attribution_id,organization_name,attribution_url,is_producer,is_operator,is_authority,is_data_source
+0,Data provided by: Zarząd Transportu Miejskiego w Warszawie,https://ztm.waw.pl,0,1,1,1
+1,GTFS provided by: Mikołaj Kuranowski,https://mkuran.pl/gtfs/,1,0,0,1
+2,Bus shapes based on data from: © OpenStreetMap contributors (under ODbL license),https://www.openstreetmap.org/copyright,0,0,1,1
