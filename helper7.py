@@ -3,7 +3,7 @@ import networkx as nx
 def compute_giant_component(G: nx.Graph):
     nodes = list(G)
     edges = G.edges
-    nodes_sets = {node: {node} for node in nodes} # node -> connected component to which it is connected
+    nodes_sets = {node: {node} for node in nodes} # node -> connected component to which it is connected, at start all nodes are by themselves
     for u,v in edges:
         comp_u = nodes_sets[u]
         comp_v = nodes_sets[v]
