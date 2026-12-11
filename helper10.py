@@ -1,0 +1,233 @@
+"""
+We use a random walk as a proxy for the information flow, because a random walk uses all of the information in the network representation and nothing more.
+Thus it provides a default mechanism for generating a dynamics from a network diagram alone.
+Taking this approach, we develop an efficient code to describe a random walk on a network. We thereby show that finding community structure in networks
+is equivalent to solving a coding problem.
+
+Useful maps assign unique names to important structures. Thus we seek a way of describing or encoding the random walk in which important structures
+indeed retain unique names.
+
+Huffman codes save space by assigning short codewords to common events or objects, and long codewords to rare ones.
+
+L(M) = q↷H(Q)+sum{i=1,m}(pi * ⟳H(Pi)) description length of partition M, to be minimized
+
+tau = teleportation probability = 0.15
+"""
+
+import math
+import random
+from typing import List, Tuple
+
+import networkx as nx
+import numpy as np
+
+P_TELEPORT = 0.15
+TIMESTEPS = 2000 #very big, will probably converge earlier
+EPSILON = 1e-12 #if difference of q_t+1 and q_t < epsilon -> we reached convergence
+T_START = 0.05 #starting temperature for simulated annealing
+T_END = 1e-4 #ending temperature for simulated annealing
+COOLING_RATE = 0.95 #cooling rate for simulated annealing
+SEED = 42 #for randomness
+
+def compute_ergodic_node_visit_frequencies(G: nx.Graph, p_teleport=P_TELEPORT) -> Tuple[np.ndarray, np.ndarray]:
+    n_nodes = G.number_of_nodes()
+    if n_nodes == 0:
+        return np.array([]), np.empty((0, 0))
+
+    q = np.array([1/n_nodes]*n_nodes)
+
+    #get adjacency matrix with weights if available
+    nodes = list(G.nodes())
+    A = nx.to_numpy_array(G, nodelist=nodes, weight="weight", dtype=float)
+
+    # compute sum of outgoing weights for each node (sum{w_alpha_beta})
+    W_norm = A.copy()
+    row_sums = W_norm.sum(axis=1)
+
+    # With the remaining probability τ, or with probability 1 if the node does not have any outlinks,
+    # the random surfer “teleports” with uniform probability to a random node anywhere in the system.
+
+    # divide every row from the original matrix by its sum (or update with uniform probability to teleport)
+    for i in range(len(W_norm)):
+        if row_sums[i] != 0:
+            W_norm[i] = W_norm[i] / row_sums[i]
+        else:
+            W_norm[i] = 1.0 / n_nodes
+
+    for step in range(TIMESTEPS):
+        # compute expected value for following an edge and randomly teleporting (otherwise we do not have a node distribution)
+        q_next = (1.0 - p_teleport) * (q @ W_norm) + (p_teleport / n_nodes)
+
+        # Stop early once the probabilities stop changing
+        if np.abs(q_next - q).sum() < EPSILON:
+            q = q_next
+            print(f"Power method iteration converged in {step+1} steps")
+            break
+
+        q=q_next
+
+    return q, W_norm
+
+def assign_node_to_unique_module(nodes: List):
+    return {i:[nodes[i]] for i in range(len(nodes))} # module -> list(nodes))
+
+def compute_exit_probabilities(G: nx.Graph, frequencies, partitioning: dict[int, List[int]], W_norm, p_teleport = P_TELEPORT) -> dict[int, float]:
+    """Returns a dict[int, float] with module_id -> exit_probability"""
+    exit_probs: dict[int, float] = {} # module_id -> exit_probability
+    n_nodes = len(frequencies)
+    if n_nodes <= 1:
+        return np.array([0.0])
+
+    for module, nodes in partitioning.items():
+        module_set = set(partitioning[module])
+        q_exit_teleport = 0
+        q_exit_edge = 0
+
+        for alpha in nodes:
+            n_nodes_module = len(nodes)
+            neighbors = list(G.neighbors(alpha))
+            if neighbors:
+                q_exit_teleport += p_teleport * ((n_nodes - n_nodes_module) / (n_nodes - 1)) * frequencies[alpha]
+                sum_pw = 0
+                for beta in neighbors:
+                    if beta not in module_set:
+                        sum_pw += frequencies[alpha] * W_norm[alpha, beta]
+                q_exit_edge += (1.0 - p_teleport) * sum_pw
+            else:
+                q_exit_teleport += 1.0 * ((n_nodes - n_nodes_module) / (n_nodes - 1)) * frequencies[alpha]
+
+        q_exit = q_exit_teleport + q_exit_edge
+        exit_probs[module] = q_exit
+
+    return exit_probs
+
+def compute_description_length(frequencies: np.ndarray, partitioning: dict[int, List[int]], exit_probs: dict[int, float]):
+    """
+    Returns description length L(M), which is the average number of bits per step that it takes to describe
+    an infinite random walk on a network partitioned according to {partitioning}
+    """
+    q_exit_tot = sum(exit_probs.values())
+    movements_between = q_exit_tot * np.log2(q_exit_tot) #movements between modules contribution to the description length
+
+    p_within_tot = 0
+    for module, q_exit in exit_probs.items():
+        module_nodes = partitioning[module]
+        p_within_module = q_exit + np.sum(frequencies[module_nodes])
+        p_within_tot += p_within_module * np.log2(p_within_module)
+    movements_within = -np.sum(frequencies*np.log2(frequencies)) + p_within_tot
+
+    middle_term = 0
+    for module, q_exit in exit_probs.items():
+        middle_term += q_exit * np.log2(q_exit)
+
+    res = movements_between -2*middle_term + movements_within
+    return res
+
+def compute_q_entropy(exit_probs: dict[int, float], q_exit_tot: float) -> float:
+    res = 0
+    for module, q_exit in exit_probs.items():
+        ratio = q_exit/q_exit_tot
+        q_entropy_module = ratio * np.log2(ratio)
+        res += q_entropy_module
+    return res
+
+def heat_bath_simulated_annealing(
+    G: nx.Graph,
+    frequencies: np.ndarray,
+    W_norm: np.ndarray,
+    initial_partitioning: dict[int, list[int]],
+    p_teleport: float = P_TELEPORT,
+    t_start: float = T_START,
+    t_end: float = T_END,
+    cooling_rate: float = COOLING_RATE,
+    seed: int | None = SEED,
+) -> tuple[dict[int, list[int]], float]:
+
+    rng = random.Random(seed)
+    n_nodes = len(frequencies)
+
+    # Copy initial partition and create map node -> module
+    partitioning: dict[int, list[int]] = {
+        mod: list(nodes) for mod, nodes in initial_partitioning.items() if len(nodes) > 0
+    }
+    node_to_mod: dict[int, int] = {}
+    for mod, nodes in partitioning.items():
+        for u in nodes:
+            node_to_mod[u] = mod
+
+    exit_probs = compute_exit_probabilities(G, frequencies, partitioning, W_norm, p_teleport)
+    current_L = compute_description_length(frequencies, partitioning, exit_probs)
+
+    best_partitioning = {mod: list(nodes) for mod, nodes in partitioning.items()}
+    best_L = current_L
+
+    # Precompute undirected/directed neighbors for candidate module lookup
+    all_neighbors: dict[int, set[int]] = {u: set(G.neighbors(u)) for u in range(n_nodes)}
+    if G.is_directed():
+        for u in range(n_nodes):
+            all_neighbors[u].update(G.predecessors(u))
+
+    nodes_order = list(range(n_nodes))
+    T = t_start
+
+    while T > t_end:
+        rng.shuffle(nodes_order)
+
+        for alpha in nodes_order:
+            old_mod = node_to_mod[alpha]
+
+            # Candidate modules: current module + neighbor modules + 1 empty module
+            candidate_mods = {old_mod}
+            for nbr in all_neighbors[alpha]:
+                candidate_mods.add(node_to_mod[nbr])
+
+            # Add an empty module ID only if alpha is not already alone in old_mod
+            empty_mod = max(partitioning.keys(), default=-1) + 1
+            if len(partitioning[old_mod]) > 1:
+                candidate_mods.add(empty_mod)
+
+            candidates = list(candidate_mods)
+            lengths: list[float] = [] # list of description lengths by changing assignment of node alpha
+
+            # Temporarily remove alpha from old_mod
+            partitioning[old_mod].remove(alpha)
+            if len(partitioning[old_mod]) == 0:
+                del partitioning[old_mod]
+
+            # Evaluate L(M) for placing alpha in each candidate module
+            for cand in candidates:
+                partitioning.setdefault(cand, []).append(alpha)
+                cand_exit = compute_exit_probabilities(
+                    G, frequencies, partitioning, W_norm, p_teleport
+                )
+                lengths.append(compute_description_length(frequencies, partitioning, cand_exit))
+
+                # Undo temporary placement
+                partitioning[cand].pop()
+                if len(partitioning[cand]) == 0:
+                    del partitioning[cand]
+
+            # Heat-bath sampling with log-sum-exp numerical stability
+            min_L = min(lengths)
+            weights = [math.exp(-(L_val - min_L) / T) for L_val in lengths]
+            chosen_mod = rng.choices(candidates, weights=weights, k=1)[0]
+
+            # Commit chosen module
+            partitioning.setdefault(chosen_mod, []).append(alpha)
+            node_to_mod[alpha] = chosen_mod
+
+            chosen_L = lengths[candidates.index(chosen_mod)]
+            if chosen_L < best_L:
+                best_L = chosen_L
+                best_partitioning = {mod: list(nodes) for mod, nodes in partitioning.items()}
+
+        T *= cooling_rate
+
+    return best_partitioning, round(best_L,2)
+
+def my_community_detection(G: nx.Graph):
+    q, W_norm = compute_ergodic_node_visit_frequencies(G)
+    nodes = list(G.nodes())
+    module_to_nodes = assign_node_to_unique_module(nodes)
+    best_partitioning, best_L = heat_bath_simulated_annealing(G, q, W_norm, module_to_nodes)
+    return best_partitioning, best_L
