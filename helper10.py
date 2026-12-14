@@ -76,7 +76,7 @@ def compute_exit_probabilities(G: nx.Graph, frequencies, partitioning: dict[int,
     exit_probs: dict[int, float] = {} # module_id -> exit_probability
     n_nodes = len(frequencies)
     if n_nodes <= 1:
-        return np.array([0.0])
+        return {module: 0.0 for module in partitioning}
 
     for module, nodes in partitioning.items():
         module_set = set(partitioning[module])
@@ -86,20 +86,26 @@ def compute_exit_probabilities(G: nx.Graph, frequencies, partitioning: dict[int,
         for alpha in nodes:
             n_nodes_module = len(nodes)
             neighbors = list(G.neighbors(alpha))
-            if neighbors:
-                q_exit_teleport += p_teleport * ((n_nodes - n_nodes_module) / (n_nodes - 1)) * frequencies[alpha]
+            out_weight = sum(G[alpha][beta].get("weight", 1) for beta in neighbors)
+            if out_weight > 0:
+                q_exit_teleport += p_teleport * ((n_nodes - n_nodes_module) / n_nodes) * frequencies[alpha]
                 sum_pw = 0
                 for beta in neighbors:
                     if beta not in module_set:
                         sum_pw += frequencies[alpha] * W_norm[alpha, beta]
                 q_exit_edge += (1.0 - p_teleport) * sum_pw
             else:
-                q_exit_teleport += 1.0 * ((n_nodes - n_nodes_module) / (n_nodes - 1)) * frequencies[alpha]
+                q_exit_teleport += 1.0 * ((n_nodes - n_nodes_module) / n_nodes) * frequencies[alpha]
 
         q_exit = q_exit_teleport + q_exit_edge
         exit_probs[module] = q_exit
 
     return exit_probs
+
+def xlogx(x):
+    if x == 0:
+        return 0.0
+    return x * math.log2(x)
 
 def compute_description_length(frequencies: np.ndarray, partitioning: dict[int, List[int]], exit_probs: dict[int, float]):
     """
@@ -107,28 +113,20 @@ def compute_description_length(frequencies: np.ndarray, partitioning: dict[int, 
     an infinite random walk on a network partitioned according to {partitioning}
     """
     q_exit_tot = sum(exit_probs.values())
-    movements_between = q_exit_tot * np.log2(q_exit_tot) #movements between modules contribution to the description length
+    movements_between = xlogx(q_exit_tot) #movements between modules contribution to the description length
 
     p_within_tot = 0
     for module, q_exit in exit_probs.items():
         module_nodes = partitioning[module]
         p_within_module = q_exit + np.sum(frequencies[module_nodes])
-        p_within_tot += p_within_module * np.log2(p_within_module)
-    movements_within = -np.sum(frequencies*np.log2(frequencies)) + p_within_tot
+        p_within_tot += xlogx(p_within_module)
+    movements_within = -sum(xlogx(p) for p in frequencies) + p_within_tot
 
     middle_term = 0
     for module, q_exit in exit_probs.items():
-        middle_term += q_exit * np.log2(q_exit)
+        middle_term += xlogx(q_exit)
 
     res = movements_between -2*middle_term + movements_within
-    return res
-
-def compute_q_entropy(exit_probs: dict[int, float], q_exit_tot: float) -> float:
-    res = 0
-    for module, q_exit in exit_probs.items():
-        ratio = q_exit/q_exit_tot
-        q_entropy_module = ratio * np.log2(ratio)
-        res += q_entropy_module
     return res
 
 def heat_bath_simulated_annealing(
@@ -226,8 +224,12 @@ def heat_bath_simulated_annealing(
     return best_partitioning, round(best_L,2)
 
 def my_community_detection(G: nx.Graph):
+    original_nodes = list(G.nodes())
+    G = nx.convert_node_labels_to_integers(G)
     q, W_norm = compute_ergodic_node_visit_frequencies(G)
     nodes = list(G.nodes())
     module_to_nodes = assign_node_to_unique_module(nodes)
     best_partitioning, best_L = heat_bath_simulated_annealing(G, q, W_norm, module_to_nodes)
+    for module, members in best_partitioning.items():
+        best_partitioning[module] = [original_nodes[i] for i in members]
     return best_partitioning, best_L
