@@ -1,0 +1,8 @@
+Nicolas Oberi, Federico Introzzi
+https://github.com/snyppololo/tasks-snars/
+D1-K=2.csv, 0.023
+D1-UNC.csv, 0.045
+D2-K=7.csv, 0.052
+D2-UNC.csv, 0.133
+D3-K=12.csv, 0.185
+D3-UNC.csv, 0.042
