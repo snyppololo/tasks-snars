@@ -2,13 +2,14 @@
 Starting point: infomap algorithm for community detection
 Optimization 1: precompute exit probabilities once using two helper functions: precompute_flow_data and module_exit_prob
                 instead of recomputing at each step of greedy search and simulated annealing
-Optimization 2: swap simulated annealing with fast local moves, similar to Louvain algorithm
+Optimization 2: tune parameters depending on whether the target number of communities is known a priori or not (parameter tuning done with experiments)
+Optimization 3: let simulated annealing move freely even if it has already reached the target number of communities, but save the best result only if it respects
+                the target number of communities
 """
 
 import math
 import random
 import re
-import time
 from itertools import combinations
 from typing import List, Tuple, Optional
 
