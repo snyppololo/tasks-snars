@@ -20,6 +20,7 @@ from typing import List, Tuple
 
 import networkx as nx
 import numpy as np
+import pandas as pd
 
 P_TELEPORT = 0.15
 TIMESTEPS = 2000 #very big, will probably converge earlier
@@ -223,17 +224,83 @@ def heat_bath_simulated_annealing(
 
     return best_partitioning, round(best_L,2)
 
+def greedy_search(G, frequencies, W_norm, p_teleport=P_TELEPORT):
+    nodes = list(G.nodes())
+    groups = assign_node_to_unique_module(nodes)
+    exits = compute_exit_probabilities(G, frequencies, groups, W_norm, p_teleport)
+    length = compute_description_length(frequencies, groups, exits)
+
+    while len(groups) > 1:
+        # dict for node (key) -> community (value), while groups is dict for community (key) -> list of nodes (value)
+        membership = {}
+        for module, nodes in groups.items():
+            for node in nodes:
+                membership[node] = module
+
+        pairs = set()
+        for u, v in G.edges():
+            a = membership[u]
+            b = membership[v]
+            if a != b:
+                pairs.add((min(a, b), max(a, b)))
+
+        best_length = length
+        best_pair = None
+        for a, b in sorted(pairs):
+            merged = groups[a] + groups[b]
+            trial_groups = groups.copy()
+            trial_groups[a] = merged
+            del trial_groups[b]
+
+            trial_exits = compute_exit_probabilities(G, frequencies, trial_groups, W_norm, p_teleport)
+            trial_length = compute_description_length(frequencies, trial_groups, trial_exits)
+
+            if trial_length < best_length:
+                best_length = trial_length
+                best_pair = (a, b)
+
+        if best_pair is None:
+            break
+
+        a, b = best_pair
+        groups[a] = groups[a] + groups[b]
+        del groups[b]
+        length = best_length
+
+    return groups, length
+
 def my_community_detection(G: nx.Graph):
     original_nodes = list(G.nodes())
     G = nx.convert_node_labels_to_integers(G)
     q, W_norm = compute_ergodic_node_visit_frequencies(G)
-    nodes = list(G.nodes())
-    module_to_nodes = assign_node_to_unique_module(nodes)
-    best_partitioning, best_L = heat_bath_simulated_annealing(G, q, W_norm, module_to_nodes)
+    initial, _ = greedy_search(G, q, W_norm)
+
+    best_partitioning, _ = heat_bath_simulated_annealing(G, q, W_norm, initial)
+    exits = compute_exit_probabilities(G, q, best_partitioning, W_norm)
+    best_L = compute_description_length(q, best_partitioning, exits)
+
     for module, members in best_partitioning.items():
-        best_partitioning[module] = [original_nodes[i] for i in members]
+        original_members = []
+        for node in members:
+            original_members.append(original_nodes[node])
+        best_partitioning[module] = original_members
+
     return best_partitioning, best_L
 
 def load_csv_graph(path):
     adj = pd.read_csv(path, header=None).to_numpy()
     return nx.from_numpy_array(adj)
+
+def get_labels_from_communities(communities):
+    """Converts {cluster_id: [node_ids]} to sorted 'vertex, community' (1-index based)"""
+    node_to_community = {}
+    start_cluster = 1
+    vertex_offset = 1
+
+    new_cluster_id = start_cluster
+
+    for nodes in communities.values():
+        for node in nodes:
+            node_to_community[node + vertex_offset] = new_cluster_id
+        new_cluster_id += 1
+    return np.array([node_to_community[i] for i in range(1, len(node_to_community)+1)], dtype=int)
